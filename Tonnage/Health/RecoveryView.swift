@@ -215,7 +215,7 @@ struct RecoveryView: View {
                                     deloadOverrideKey = "\(currentBlock):\(trainWeek)"
                                     Haptics.success()
                                 } label: {
-                                    Text("Start Deload This Week")
+                                    Text("Start deload this week")
                                         .font(.system(.caption, weight: .bold))
                                         .foregroundStyle(Color.onAccent)
                                         .padding(.horizontal, DS.Spacing.md).padding(.vertical, 6)
@@ -267,7 +267,7 @@ struct RecoveryView: View {
                 }
                 .foregroundStyle(Color.onAccent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
             .disabled(connecting)

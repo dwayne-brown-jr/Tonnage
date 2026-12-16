@@ -130,28 +130,28 @@ struct ExerciseLogCard: View {
     private var actionsMenu: some View {
         Menu {
             if isLoaded {
-                Button { showingPlates = true } label: { Label("Plate Calculator", systemImage: "circle.hexagongrid.fill") }
+                Button { showingPlates = true } label: { Label("Plate calculator", systemImage: "circle.hexagongrid.fill") }
             }
-            Button { formMode = .edit } label: { Label("Edit Prescription", systemImage: "slider.horizontal.3") }
-            Button { formMode = .swap } label: { Label("Swap Exercise", systemImage: "arrow.triangle.2.circlepath") }
+            Button { formMode = .edit } label: { Label("Edit prescription", systemImage: "slider.horizontal.3") }
+            Button { formMode = .swap } label: { Label("Swap exercise", systemImage: "arrow.triangle.2.circlepath") }
             if exercise.supersetWithNext {
                 Button { withAnimation(DS.spring) { store.toggleSuperset(exercise) } } label: {
-                    Label("Unlink Superset", systemImage: "scissors")
+                    Label("Unlink superset", systemImage: "scissors")
                 }
             } else if store.canSupersetWithNext(exercise) {
                 Button { withAnimation(DS.spring) { store.toggleSuperset(exercise) } } label: {
-                    Label("Superset with Next", systemImage: "link")
+                    Label("Superset with next", systemImage: "link")
                 }
             }
             Divider()
             if store.canMoveExercise(exercise, by: -1) {
                 Button { withAnimation(DS.spring) { store.moveExercise(exercise, by: -1) } } label: {
-                    Label("Move Up", systemImage: "arrow.up")
+                    Label("Move up", systemImage: "arrow.up")
                 }
             }
             if store.canMoveExercise(exercise, by: 1) {
                 Button { withAnimation(DS.spring) { store.moveExercise(exercise, by: 1) } } label: {
-                    Label("Move Down", systemImage: "arrow.down")
+                    Label("Move down", systemImage: "arrow.down")
                 }
             }
             Divider()
@@ -297,12 +297,12 @@ struct ExerciseLogCard: View {
                 Button {
                     store.addSet(to: exercise)
                 } label: {
-                    Label("Add Set", systemImage: "plus")
+                    Label("Add set", systemImage: "plus")
                         .font(.system(.subheadline, weight: .semibold))
                         .foregroundStyle(Color.accent)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, DS.Spacing.sm)
-                        .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.sm))
+                        .background(Color.accent.opacity(0.12), in: Capsule())
                 }
                 .buttonStyle(.plain)
 
@@ -312,12 +312,12 @@ struct ExerciseLogCard: View {
                     Button {
                         withAnimation(DS.spring) { store.addWarmupRamp(to: exercise) }
                     } label: {
-                        Label("Warm-up Ramp", systemImage: "flame")
+                        Label("Warm-up ramp", systemImage: "flame")
                             .font(.system(.subheadline, weight: .semibold))
                             .foregroundStyle(Color.accent)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, DS.Spacing.sm)
-                            .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.sm))
+                            .background(Color.accent.opacity(0.12), in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Adds warm-up sets stepping up to your working weight")
@@ -457,7 +457,7 @@ struct ExerciseLogCard: View {
             .foregroundStyle(cueForeground(cue.direction))
             .padding(.horizontal, DS.Spacing.sm)
             .padding(.vertical, 5)
-            .background(cueBackground(cue.direction), in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+            .background(cueBackground(cue.direction), in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(!canApply)

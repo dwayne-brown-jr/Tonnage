@@ -114,7 +114,7 @@ struct PlanBlockSheet: View {
             titleVisibility: .visible,
             presenting: pendingPlan
         ) { plan in
-            Button("Rewrite Program", role: .destructive) { commit(plan) }
+            Button("Rewrite program", role: .destructive) { commit(plan) }
             Button("Cancel", role: .cancel) { pendingPlan = nil }
         } message: { plan in
             Text(confirmationMessage(plan))
@@ -154,11 +154,11 @@ struct PlanBlockSheet: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, DS.Spacing.xl)
             Button { Task { await loadPlan() } } label: {
-                Label("Try Again", systemImage: "arrow.clockwise")
+                Label("Try again", systemImage: "arrow.clockwise")
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(Color.onAccent)
                     .padding(.horizontal, DS.Spacing.xl).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -323,10 +323,10 @@ struct PlanBlockSheet: View {
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             Button { Task { await loadPlan() } } label: {
-                Label("Build My Plan", systemImage: "sparkles")
+                Label("Build my plan", systemImage: "sparkles")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
             Text("Or tap Cancel to keep the standard template.")
@@ -342,16 +342,16 @@ struct PlanBlockSheet: View {
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(Color.textPrimary)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.surfaceElevated2, in: Capsule())
             }
             .buttonStyle(.plain)
 
             Button { pendingPlan = plan } label: {
-                Text("Use This Plan")
+                Text("Use this plan")
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }

@@ -37,8 +37,8 @@ struct WatchSetLogger: View {
                 HStack(spacing: DS.Spacing.md) {
                     crownButton("minus") { weight = max(0, weight - 5) }
                     Text("\(Int(weight))")
-                        .font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(Color.accent)
+                        .font(.system(size: 40, weight: .bold).monospacedDigit())
+                        .foregroundStyle(Color.textPrimary)   // values white, lime for actions (as on iPhone)
                         .focusable()
                         .focused($crownFocused)
                         .digitalCrownRotation($weight, from: 0, through: 2000, by: 5,
@@ -46,7 +46,7 @@ struct WatchSetLogger: View {
                         .frame(minWidth: 80)
                     crownButton("plus") { weight = min(2000, weight + 5) }
                 }
-                Text("LB").font(.system(.caption2, weight: .semibold)).foregroundStyle(.secondary)
+                Text("lb").font(.system(.caption2, weight: .semibold)).foregroundStyle(.secondary)
 
                 // Reps — steppers
                 HStack(spacing: DS.Spacing.md) {
@@ -57,7 +57,7 @@ struct WatchSetLogger: View {
                 Text("Reps").font(.system(.caption2, weight: .semibold)).foregroundStyle(.secondary)
 
                 Button(action: logSet) {
-                    Text(isLastSet ? "Log · Finish Exercise" : "Log Set")
+                    Text(isLastSet ? "Log · finish exercise" : "Log set")
                         .font(.system(.body, weight: .bold))
                         .frame(maxWidth: .infinity)
                 }
@@ -200,7 +200,7 @@ struct RepsLeftPicker: View {
                             onPick(n)
                         } label: {
                             Text(n == 4 ? "4+" : "\(n)")
-                                .font(.system(.title3, design: .rounded, weight: .bold).monospacedDigit())
+                                .font(.system(.title3, weight: .bold).monospacedDigit())
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.bordered)

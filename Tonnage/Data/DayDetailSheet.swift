@@ -45,7 +45,7 @@ struct DayDetailSheet: View {
                                                      set: { if !$0 { pendingDelete = nil } }),
                                 titleVisibility: .visible,
                                 presenting: pendingDelete) { workout in
-                Button("Delete Workout", role: .destructive) { delete(workout) }
+                Button("Delete workout", role: .destructive) { delete(workout) }
                 Button("Cancel", role: .cancel) { pendingDelete = nil }
             } message: { workout in
                 Text("Removes \(workout.sessionName.isEmpty ? "this day" : workout.sessionName) and all \(workout.completedSetCount) logged sets from Tonnage. Anything already saved to Apple Health stays there. This can't be undone.")
@@ -100,7 +100,7 @@ struct DayDetailSheet: View {
                 Spacer(minLength: DS.Spacing.sm)
                 Menu {
                     Button(role: .destructive) { pendingDelete = workout } label: {
-                        Label("Delete Workout", systemImage: "trash")
+                        Label("Delete workout", systemImage: "trash")
                     }
                 } label: {
                     Image(systemName: "ellipsis")

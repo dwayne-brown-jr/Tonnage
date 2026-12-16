@@ -9,7 +9,7 @@ struct OnboardingView: View {
     var onFinish: () -> Void
     /// Label for the final-page primary button ("Start Training" on first run,
     /// "Done" when re-read from Settings).
-    var finishTitle: String = "Start Training"
+    var finishTitle: String = "Start training"
     /// First run shows a short, outcome-focused intro (the mechanics are taught in context and in
     /// Settings → How it works). Off = the full tour, used as the comprehensive Settings recap.
     var firstRun: Bool = false
@@ -114,7 +114,7 @@ struct OnboardingView: View {
                     .foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -336,7 +336,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.onAccent)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, DS.Spacing.md)
-                .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
             .disabled(connecting)

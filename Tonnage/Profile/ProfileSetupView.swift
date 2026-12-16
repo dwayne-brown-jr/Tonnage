@@ -5,7 +5,7 @@ import TonnageCore
 /// AI coach. Shown once after first-run onboarding, and re-editable from Settings.
 struct ProfileSetupView: View {
     var onFinish: () -> Void
-    var finishTitle: String = "Start Training"
+    var finishTitle: String = "Start training"
 
     @AppStorage(ProfileStore.Key.name) private var name = ""
     @State private var showNameError = false

@@ -94,7 +94,7 @@ struct TonnageWidgetView: View {
                 Text(WidgetFormat.volume(snapshot.weekVolume))
                     .font(DSFont.numberXL)
                     .foregroundStyle(Color.accent)
-                Text("LB")
+                Text("lb")
                     .font(DSFont.caption)
                     .foregroundStyle(Color.textSecondary)
             }

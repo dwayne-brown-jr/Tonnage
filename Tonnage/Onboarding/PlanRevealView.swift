@@ -41,12 +41,12 @@ struct PlanRevealView: View {
                 Spacer(minLength: 0)
 
                 Button(action: onFinish) {
-                    Text("Start Training")
+                    Text("Start training")
                         .font(.system(.headline, weight: .bold))
                         .foregroundStyle(Color.onAccent)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, DS.Spacing.md)
-                        .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                        .background(Color.accent, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }

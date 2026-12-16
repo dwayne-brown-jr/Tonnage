@@ -224,7 +224,7 @@ struct EditExerciseSheet: View {
                 }
                 .foregroundStyle(Color.accent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+                .background(Color.accent.opacity(0.12), in: Capsule())
             }
             .buttonStyle(.plain)
             .disabled(aiLoading)
@@ -251,7 +251,7 @@ struct EditExerciseSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .lineLimit(2).minimumScaleFactor(0.85)
                         .padding(.horizontal, DS.Spacing.md).padding(.vertical, DS.Spacing.sm)
-                        .background(RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
+                        .background(Capsule()
                             .fill(name == alt ? Color.accent : Color.surfaceElevated2))
                 }
                 .buttonStyle(.plain)

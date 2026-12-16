@@ -166,7 +166,7 @@ struct TrainView: View {
         }
         .confirmationDialog("Start Block \(String(format: "%02d", currentBlock + 1))?",
                             isPresented: $confirmNewBlock, titleVisibility: .visible) {
-            Button("Start Empty Block", role: .destructive) { startNewBlock() }
+            Button("Start empty block", role: .destructive) { startNewBlock() }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Moves you to a fresh empty Block \(String(format: "%02d", currentBlock + 1)), Week 1. Your current block is kept — switch back anytime from the block menu.")
@@ -193,10 +193,10 @@ struct TrainView: View {
                 shareItem = ShareImageItem(image: img, title: shareTitle(workout))
             }
         } label: {
-            Label("Share Workout", systemImage: "square.and.arrow.up")
+            Label("Share workout", systemImage: "square.and.arrow.up")
                 .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.accent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                .background(Color.accent.opacity(0.12), in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -331,12 +331,12 @@ struct TrainView: View {
                     layoffAcknowledgedDays = layoff.days
                     startNewBlock()
                 } label: {
-                    Text("Start a Fresh Block")
+                    Text("Start a fresh block")
                         .font(.system(.subheadline, weight: .bold))
                         .foregroundStyle(Color.onAccent)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, DS.Spacing.sm)
-                        .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                        .background(Color.accent, in: Capsule())
                 }
                 .buttonStyle(.plain)
 
@@ -344,7 +344,7 @@ struct TrainView: View {
                     Haptics.selection()
                     withAnimation(DS.spring) { layoffAcknowledgedDays = layoff.days }
                 } label: {
-                    Text("Pick Up Where I Left Off")
+                    Text("Pick up where I left off")
                         .font(.system(.subheadline, weight: .semibold))
                         .foregroundStyle(Color.textSecondary)
                         .frame(maxWidth: .infinity)
@@ -424,11 +424,11 @@ struct TrainView: View {
             Haptics.selection()
             showAddExercise = true
         } label: {
-            Label("Add Exercise", systemImage: "plus.circle.fill")
+            Label("Add exercise", systemImage: "plus.circle.fill")
                 .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.accent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                .background(Color.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
+                .background(Color.accent.opacity(0.10), in: Capsule())
+                .overlay(Capsule()
                     .strokeBorder(Color.accent.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
         }
         .buttonStyle(.plain)
@@ -437,11 +437,11 @@ struct TrainView: View {
 
     private var planNextBlockButton: some View {
         Button { showPlanBlock = true } label: {
-            Label("Plan Block \(String(format: "%02d", currentBlock + 1)) with Coach", systemImage: "brain.head.profile")
+            Label("Plan block \(String(format: "%02d", currentBlock + 1)) with Coach", systemImage: "brain.head.profile")
                 .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.accent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
+                .background(Color.accent.opacity(0.12), in: Capsule())
+                .overlay(Capsule()
                     .strokeBorder(Color.accent.opacity(0.4), lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -498,23 +498,23 @@ struct TrainView: View {
             if dayType == .lift && week < 5 {
                 if deloadActive {
                     Button { setDeload(false) } label: {
-                        Label("End Early Deload", systemImage: "arrow.uturn.backward.circle")
+                        Label("End deload early", systemImage: "arrow.uturn.backward.circle")
                     }
                 } else {
                     Button { setDeload(true) } label: {
-                        Label("Deload This Week", systemImage: "arrow.down.circle")
+                        Label("Deload this week", systemImage: "arrow.down.circle")
                     }
                 }
             }
             Button { showPlanBlock = true } label: {
-                Label("Plan Block \(String(format: "%02d", currentBlock + 1)) (Coach)",
+                Label("Plan block \(String(format: "%02d", currentBlock + 1)) (Coach)",
                       systemImage: "brain.head.profile")
             }
             Button { showReplanBlock = true } label: {
                 Label("Re-plan This Block (Coach)", systemImage: "arrow.triangle.2.circlepath")
             }
             Button(role: .destructive) { confirmNewBlock = true } label: {
-                Label("Start Empty Block", systemImage: "plus.circle")
+                Label("Start empty block", systemImage: "plus.circle")
             }
         } label: {
             HStack(spacing: 3) {

@@ -70,10 +70,10 @@ struct BodyScanSheet: View {
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 }
                 Button { Task { await analyze() } } label: {
-                    Label("Analyze Photo", systemImage: "sparkles")
+                    Label("Analyze photo", systemImage: "sparkles")
                         .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                         .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                        .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                        .background(Color.accent, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 Text("Uses the AI coach (and the shared key if you haven't added your own).")
@@ -165,10 +165,10 @@ struct BodyScanSheet: View {
             Text(message).font(DSFont.callout).foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center).padding(.horizontal, DS.Spacing.xl)
             Button { phase = .consent } label: {
-                Label("Try Again", systemImage: "arrow.clockwise")
+                Label("Try again", systemImage: "arrow.clockwise")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .padding(.horizontal, DS.Spacing.xl).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }

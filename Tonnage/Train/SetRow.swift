@@ -53,7 +53,7 @@ struct SetRow: View {
             }
             if let onAddDropSet, !set.isWarmup {
                 Button(action: onAddDropSet) {
-                    Label("Add Drop Set", systemImage: "arrow.down.right")
+                    Label("Add drop set", systemImage: "arrow.down.right")
                 }
             }
             if !set.isWarmup {
@@ -72,7 +72,7 @@ struct SetRow: View {
                 Label((set.note?.isEmpty ?? true) ? "Add Note" : "Edit Note", systemImage: "note.text")
             }
             Button(role: .destructive, action: onDelete) {
-                Label("Delete Set", systemImage: "trash")
+                Label("Delete set", systemImage: "trash")
             }
         }
         .alert("Set Note", isPresented: $editingNote) {

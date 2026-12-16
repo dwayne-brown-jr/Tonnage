@@ -119,7 +119,7 @@ struct MoveView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, DS.Spacing.md)
-                .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                .background(Color.surfaceElevated, in: Capsule())
                 .overlay(
                     RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
                         .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline)

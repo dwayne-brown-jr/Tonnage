@@ -135,7 +135,7 @@ struct SettingsView: View {
             Text(restoreMessage(backup))
         }
         .confirmationDialog("Reset all logged data?", isPresented: $showResetConfirm, titleVisibility: .visible) {
-            Button("Reset Everything", role: .destructive) {
+            Button("Reset everything", role: .destructive) {
                 resetLoggedData(in: modelContext)
                 Haptics.warning()
             }
@@ -199,16 +199,16 @@ struct SettingsView: View {
             }
 
             // Set-level spreadsheet export — for coaches and lifters who live in Sheets.
-            dataButton("Export Workouts as CSV", systemImage: "tablecells") {
+            dataButton("Export workouts as CSV", systemImage: "tablecells") {
                 csvDoc = CSVDocument(text: CSVExport.workoutsCSV(workouts))
                 showCSVExporter = true
             }
 
             Button(role: .destructive) { showResetConfirm = true } label: {
-                Text("Reset All Data")
+                Text("Reset all data")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.danger)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                    .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+                    .background(Color.surfaceElevated2, in: Capsule())
             }
             .buttonStyle(.plain)
 
@@ -220,10 +220,11 @@ struct SettingsView: View {
 
     private func dataButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
+            // Secondary: lime is kept for the one main action on a screen.
             Label(title, systemImage: systemImage)
-                .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
+                .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+                .background(Color.surfaceElevated2, in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -322,7 +323,7 @@ struct SettingsView: View {
                 } label: {
                     // Disabled = neutral surface, not a faded accent: dark text on half-opacity
                     // orange smears into the card.
-                    Text("Save Key").font(.system(.subheadline, weight: .bold))
+                    Text("Save key").font(.system(.subheadline, weight: .bold))
                         .foregroundStyle(keyInputEmpty ? Color.textSecondary : Color.onAccent)
                         .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
                         .background(keyInputEmpty ? Color.surfaceElevated2 : Color.accent,
@@ -339,7 +340,7 @@ struct SettingsView: View {
                     } label: {
                         Text("Remove").font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.danger)
                             .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                            .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+                            .background(Color.surfaceElevated2, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -569,7 +570,7 @@ struct SettingsView: View {
             .foregroundStyle(Color.onAccent)
             .frame(maxWidth: .infinity)
             .padding(.vertical, DS.Spacing.md)
-            .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+            .background(Color.accent, in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(connecting)
@@ -579,7 +580,7 @@ struct SettingsView: View {
 
     private var restTimerCard: some View {
         card {
-            Label("Rest Timer", systemImage: "timer")
+            Label("Rest timer", systemImage: "timer")
                 .font(.system(.headline, weight: .semibold))
                 .foregroundStyle(Color.textPrimary)
             stepperRow(label: "Compound", seconds: $compoundRest)
@@ -600,7 +601,7 @@ struct SettingsView: View {
     private var remindersCard: some View {
         card {
             HStack {
-                Label("Training Reminders", systemImage: "bell.badge.fill")
+                Label("Training reminders", systemImage: "bell.badge.fill")
                     .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                 Spacer()
                 Toggle("", isOn: Binding(
@@ -692,7 +693,7 @@ struct SettingsView: View {
                 showProfileEditor = true
             } label: {
                 HStack {
-                    Label("Athlete Profile", systemImage: "person.crop.circle.fill")
+                    Label("Athlete profile", systemImage: "person.crop.circle.fill")
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -722,7 +723,7 @@ struct SettingsView: View {
                 showSplitPicker = true
             } label: {
                 HStack {
-                    Label("Training Split", systemImage: "square.grid.2x2.fill")
+                    Label("Training split", systemImage: "square.grid.2x2.fill")
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Spacer()
                     Text(split.label).font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.accent)
@@ -745,7 +746,7 @@ struct SettingsView: View {
                 showHowItWorks = true
             } label: {
                 HStack {
-                    Label("How Tonnage Works", systemImage: "questionmark.circle.fill")
+                    Label("How Tonnage works", systemImage: "questionmark.circle.fill")
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -786,10 +787,10 @@ struct SettingsView: View {
                 Task { await health.setDemoRecovery(true) }
                 Haptics.success()
             } label: {
-                Text("Load 3 Weeks of Demo Data")
+                Text("Load 3 weeks of demo data")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
 
@@ -820,10 +821,10 @@ struct SettingsView: View {
                 }
                 Haptics.selection()
             } label: {
-                Label("Send Feedback", systemImage: "paperplane.fill")
+                Label("Send feedback", systemImage: "paperplane.fill")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
             if let feedbackNote {

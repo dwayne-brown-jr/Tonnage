@@ -107,7 +107,7 @@ struct CoachingIntakeFields: View {
                         .font(.system(.subheadline, weight: .bold))
                         .foregroundStyle(isSelected ? Color.onAccent : Color.textPrimary)
                         .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                        .background(RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
+                        .background(Capsule()
                             .fill(isSelected ? Color.accent : Color.surfaceElevated2))
                 }
                 .buttonStyle(.plain)
@@ -128,7 +128,7 @@ struct CoachingIntakeFields: View {
                         .font(.system(.subheadline, weight: .semibold))
                         .foregroundStyle(isOn ? Color.onAccent : Color.textPrimary)
                         .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm + 2)
-                        .background(RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
+                        .background(Capsule()
                             .fill(isOn ? Color.accent : Color.surfaceElevated2))
                 }
                 .buttonStyle(.plain)
@@ -150,7 +150,7 @@ struct CoachingIntakeFields: View {
                         .foregroundStyle(isSelected ? Color.onAccent : Color.textPrimary)
                         .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm + 2)
                         .multilineTextAlignment(.center)
-                        .background(RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
+                        .background(Capsule()
                             .fill(isSelected ? Color.accent : Color.surfaceElevated2))
                 }
                 .buttonStyle(.plain)

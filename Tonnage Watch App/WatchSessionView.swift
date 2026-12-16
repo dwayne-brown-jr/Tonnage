@@ -26,7 +26,7 @@ struct WatchSessionView: View {
             if !workout.isRunning {
                 Section {
                     Button(action: startWorkout) {
-                        Label("Start Workout", systemImage: "play.circle.fill")
+                        Label("Start workout", systemImage: "play.circle.fill")
                     }
                     .tint(.accent)
                 } footer: {
@@ -46,9 +46,9 @@ struct WatchSessionView: View {
             Section {
                 Button(role: .destructive, action: finish) {
                     if model.hasCompletedSets {
-                        Label("Finish Session", systemImage: "checkmark.circle.fill")
+                        Label("Finish session", systemImage: "checkmark.circle.fill")
                     } else {
-                        Label("End — Nothing Logged", systemImage: "xmark.circle")
+                        Label("End — nothing logged", systemImage: "xmark.circle")
                     }
                 }
             }

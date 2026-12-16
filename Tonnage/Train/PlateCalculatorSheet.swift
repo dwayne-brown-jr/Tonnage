@@ -53,7 +53,7 @@ struct PlateCalculatorSheet: View {
             Text("Use \(CoachEngine.fmt(loadout.achievable)) lb")
                 .font(.system(.headline, weight: .bold)).foregroundStyle(Color.onAccent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                .background(Color.accent, in: Capsule())
         }
         .buttonStyle(.plain)
     }

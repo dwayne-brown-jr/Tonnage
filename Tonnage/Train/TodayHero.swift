@@ -6,6 +6,7 @@ import TonnageCore
 /// Date eyebrow + time-of-day greeting that opens the Train tab.
 struct TodayGreeting<Trailing: View>: View {
     @AppStorage(ProfileStore.Key.name) private var name = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder var trailing: Trailing
 
     private var firstName: String {
@@ -18,19 +19,31 @@ struct TodayGreeting<Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .lastTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Date.now.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
-                    .font(.system(.subheadline, weight: .medium))
-                    .foregroundStyle(Color.textSecondary)
-                Text(greeting)
-                    .font(.system(.title, weight: .bold))
-                    .foregroundStyle(Color.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+        if typeSize.isAccessibilitySize {
+            // No room beside the greeting: let it wrap and put the block menu under it.
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                titles
+                trailing
             }
-            Spacer(minLength: DS.Spacing.sm)
-            trailing
+        } else {
+            HStack(alignment: .lastTextBaseline) {
+                titles
+                Spacer(minLength: DS.Spacing.sm)
+                trailing
+            }
+        }
+    }
+
+    private var titles: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(Date.now.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
+                .font(.system(.subheadline, weight: .medium))
+                .foregroundStyle(Color.textSecondary)
+            Text(greeting)
+                .font(.system(.title, weight: .bold))
+                .foregroundStyle(Color.textPrimary)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                .minimumScaleFactor(0.7)
         }
     }
 }

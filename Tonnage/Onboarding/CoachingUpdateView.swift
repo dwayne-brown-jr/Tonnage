@@ -70,12 +70,12 @@ struct CoachingUpdateView: View {
             Haptics.success()
             onFinish()
         } label: {
-            Text("Save & Continue")
+            Text("Save and continue")
                 .font(.system(.headline, weight: .bold))
                 .foregroundStyle(Color.onAccent)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, DS.Spacing.md)
-                .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                .background(Color.accent, in: Capsule())
         }
         .buttonStyle(.plain)
         .padding(.horizontal, DS.Spacing.lg)

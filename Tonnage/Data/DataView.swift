@@ -226,10 +226,10 @@ struct DataView: View {
                 Button { showWorkoutPicker = true } label: { Label("Share a Workout…", systemImage: "dumbbell.fill") }
             }
             if let s = weekSummary {
-                Button { shareWeekSummary(s) } label: { Label("Share This Week", systemImage: "calendar") }
+                Button { shareWeekSummary(s) } label: { Label("Share this week", systemImage: "calendar") }
             }
             if hasData {
-                Button { shareBlockSummary() } label: { Label("Share Block Check-In", systemImage: "chart.bar.fill") }
+                Button { shareBlockSummary() } label: { Label("Share block check-in", systemImage: "chart.bar.fill") }
             }
         } label: {
             Image(systemName: "square.and.arrow.up")
@@ -423,10 +423,10 @@ struct DataView: View {
                     stat(value: s.volume.formatted(.number.precision(.fractionLength(0))), label: "lb", accent: true)
                 }
                 Button { shareWeekSummary(s) } label: {
-                    Label("Share This Week", systemImage: "square.and.arrow.up")
+                    Label("Share this week", systemImage: "square.and.arrow.up")
                         .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.accent)
                         .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                        .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.sm))
+                        .background(Color.accent.opacity(0.12), in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -793,7 +793,7 @@ struct DataView: View {
             }
             .padding(.horizontal, DS.Spacing.md)
             .padding(.vertical, DS.Spacing.sm)
-            .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+            .background(Color.surfaceElevated2, in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -905,7 +905,7 @@ struct DataView: View {
                         Text("Connect Apple Health")
                             .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                             .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                            .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                            .background(Color.accent, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -943,10 +943,10 @@ struct DataView: View {
 
     private var logWeightButton: some View {
         Button { showWeightEntry = true } label: {
-            Label("Log Weight", systemImage: "plus")
+            Label("Log weight", systemImage: "plus")
                 .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.accent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.sm))
+                .background(Color.accent.opacity(0.12), in: Capsule())
         }
         .buttonStyle(.plain)
     }

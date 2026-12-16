@@ -272,7 +272,7 @@ struct BodyView: View {
                 Image(systemName: "chevron.up.chevron.down").font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
             }
             .padding(.horizontal, DS.Spacing.md).padding(.vertical, DS.Spacing.sm)
-            .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+            .background(Color.surfaceElevated2, in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -289,10 +289,10 @@ struct BodyView: View {
             Text("Waist, arms, body fat — the recomp progress your scale weight hides.")
                 .font(DSFont.caption).foregroundStyle(Color.textSecondary).multilineTextAlignment(.center)
             Button { Haptics.impact(.light); showEntry = true } label: {
-                Label("Log a Measurement", systemImage: "plus")
+                Label("Log a measurement", systemImage: "plus")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .padding(.horizontal, DS.Spacing.lg).padding(.vertical, DS.Spacing.sm)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -600,7 +600,7 @@ private struct ProgressPhotoViewer: View {
                 }
             }
             .confirmationDialog("Delete this photo?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete Photo", role: .destructive) { onDelete() }
+                Button("Delete photo", role: .destructive) { onDelete() }
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("This removes the photo permanently.")

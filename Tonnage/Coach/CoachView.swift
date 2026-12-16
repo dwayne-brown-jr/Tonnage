@@ -128,8 +128,8 @@ struct CoachView: View {
                             Text(s).font(.system(.subheadline, weight: .medium)).foregroundStyle(Color.textPrimary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(DS.Spacing.md)
-                                .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous).strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
+                                .background(Color.surfaceElevated, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
                         }
                         .buttonStyle(.plain)
                     }

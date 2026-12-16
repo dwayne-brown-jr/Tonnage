@@ -8,6 +8,7 @@ import TonnageCore
 /// Replaces the old row of chunky filled buttons so it reads as "where in the block."
 struct WeekSelector: View {
     @Binding var week: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
@@ -31,7 +32,16 @@ struct WeekSelector: View {
             .frame(height: 22)
 
             let phase = WeekPhase.forWeek(week)
-            HStack(spacing: DS.Spacing.xs) {
+            // At the largest text sizes the phase detail drops to its own wrapping line.
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                : AnyLayout(HStackLayout(spacing: DS.Spacing.xs))
+            layout {
+                if typeSize.isAccessibilitySize {
+                    Text("Week \(week) · \(phase.label)")
+                        .font(.system(.caption, weight: .semibold))
+                        .foregroundStyle(Color.accent)
+                } else {
                 Text("Week \(week)")
                     .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(Color.accent)
@@ -39,10 +49,11 @@ struct WeekSelector: View {
                 Text(phase.label)
                     .font(.system(.caption, weight: .bold))
                     .foregroundStyle(Color.textSecondary)
+                }
                 Text(phase.detail)
                     .font(.system(.caption2))
                     .foregroundStyle(Color.textTertiary)
-                    .lineLimit(1)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(0.8)
             }
             .animation(.none, value: week)
@@ -101,6 +112,7 @@ struct SessionSelector: View {
 
 struct DayTypeToggle: View {
     @Binding var dayType: DayType
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 0) {
@@ -111,26 +123,27 @@ struct DayTypeToggle: View {
                     Haptics.selection()
                 } label: {
                     HStack(spacing: DS.Spacing.xs) {
-                        Image(systemName: type.systemImage)
-                            .font(.system(.caption2, weight: .bold))
+                        // Icons give way to the words at the largest text sizes.
+                        if !typeSize.isAccessibilitySize {
+                            Image(systemName: type.systemImage)
+                                .font(.system(.caption2, weight: .bold))
+                        }
                         Text(type.title)
                             .font(.system(.caption, weight: .semibold))
-                            .lineLimit(1)
+                            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                            .multilineTextAlignment(.center)
                             .minimumScaleFactor(0.7)
                     }
                     .foregroundStyle(selected ? Color.accent : Color.textSecondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, DS.Spacing.sm)
-                    .background(
-                        RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
-                            .fill(selected ? Color.surfaceElevated2 : Color.clear)
-                    )
+                    .background(Capsule().fill(selected ? Color.surfaceElevated2 : Color.clear))
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(3)
-        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+        .background(Color.surfaceElevated, in: Capsule())
     }
 }
 

@@ -53,15 +53,19 @@ struct TodayGreeting<Trailing: View>: View {
 /// This calendar week, one pill per day: trained days tinted with a check, today solid.
 struct WeekDayStrip: View {
     let workouts: [LoggedWorkout]
+    /// Tapping a past day or today opens what was logged that day.
+    var onSelect: ((Date) -> Void)? = nil
 
     var body: some View {
         let cal = Calendar.current
         let trained = TrainingCalendar.setsByDay(workouts, calendar: cal)
         let days = TrainingCalendar.weekDays(containing: .now, calendar: cal)
+        let rested = Set(workouts.filter { $0.dayType != .lift }.map { cal.startOfDay(for: $0.date) })
         HStack(spacing: 6) {
             ForEach(days, id: \.self) { day in
                 let isToday = cal.isDateInToday(day)
                 let done = trained[cal.startOfDay(for: day)] != nil
+                let rest = !done && rested.contains(cal.startOfDay(for: day))
                 VStack(spacing: 6) {
                     Text(day.formatted(.dateTime.weekday(.narrow)))
                         .font(.system(.caption2, weight: .semibold))
@@ -72,6 +76,11 @@ struct WeekDayStrip: View {
                                 .font(.system(.footnote, weight: .heavy))
                                 .foregroundStyle(isToday ? Color.onAccent : Color.accent)
                                 .transition(.scale(scale: 0.2).combined(with: .opacity))
+                        } else if rest {
+                            Image(systemName: "moon.zzz.fill")
+                                .font(.system(.footnote, weight: .bold))
+                                .foregroundStyle(isToday ? Color.onAccent : Color.textSecondary)
+                                .transition(.scale(scale: 0.2).combined(with: .opacity))
                         } else {
                             Text(day.formatted(.dateTime.day()))
                                 .font(.system(.subheadline, weight: .semibold))
@@ -81,6 +90,7 @@ struct WeekDayStrip: View {
                     }
                     .frame(height: 20)
                     .animation(.spring(response: 0.4, dampingFraction: 0.5), value: done)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.5), value: rest)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
@@ -89,9 +99,16 @@ struct WeekDayStrip: View {
                     in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(isToday || done ? Color.clear : Color.hairline, lineWidth: DS.Stroke.hairline))
+                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .onTapGesture {
+                    guard day <= .now, let onSelect else { return }
+                    Haptics.selection()
+                    onSelect(day)
+                }
                 .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(day <= .now && onSelect != nil ? .isButton : [])
                 .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).month().day()))
-                .accessibilityValue((isToday ? "Today. " : "") + (done ? "Trained" : "No lift logged"))
+                .accessibilityValue((isToday ? "Today. " : "") + (done ? "Trained" : (rest ? "Rest day" : "No lift logged")))
             }
         }
     }

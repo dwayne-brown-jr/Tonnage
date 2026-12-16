@@ -76,6 +76,13 @@ struct SessionArtwork: View {
     }
 
     var body: some View {
+        // Decoration only. `.clipped()` hides the scaled-to-fill photo's overflow but not
+        // its hit area, which reached past the card and swallowed taps on controls above
+        // it (the Lift / Active rest / Full rest toggle).
+        artwork.allowsHitTesting(false)
+    }
+
+    @ViewBuilder private var artwork: some View {
         if let photo = Self.image(exerciseName: exerciseName, sessionName: sessionName, focus: focus) {
             Color.surface
                 .overlay {

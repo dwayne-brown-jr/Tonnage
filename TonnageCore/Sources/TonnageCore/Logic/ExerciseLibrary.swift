@@ -771,4 +771,22 @@ public extension ExerciseLibrary {
         "DB Lateral Raise", "Hammer Curl", "Cable Triceps Pushdown", "Cable Face Pull",
         "Leg Curl", "Leg Extension", "Standing Calf Raise", "Cable Crunch"
     ]
+
+    /// One set in the units the exercise is logged in: "145 × 5" for lifts ("BW × 12" for
+    /// unloaded bodyweight moves), the hold time for planks, time / distance / flights for
+    /// cardio. Never "0 × 0".
+    public static func setSummary(name: String, isCardio: Bool, weight: Double, reps: Int,
+                                  durationSeconds: Int?, distanceMiles: Double?, flights: Int?) -> String {
+        let metrics = metrics(for: name, isCardio: isCardio)
+        if metrics.contains(.weight) {
+            let load = weight <= 0 && isBodyweight(name) ? "BW" : CoachEngine.fmt(weight)
+            return "\(load) × \(reps)"
+        }
+        var parts: [String] = []
+        if let s = durationSeconds, s > 0 { parts.append(String(format: "%d:%02d", s / 60, s % 60)) }
+        if let d = distanceMiles, d > 0 { parts.append("\(CoachEngine.fmt(d)) mi") }
+        if let f = flights, f > 0 { parts.append("\(f) fl") }
+        if parts.isEmpty, reps > 0 { parts.append(metrics.contains(.time) ? "\(reps)s" : "\(reps) reps") }
+        return parts.isEmpty ? "done" : parts.joined(separator: " · ")
+    }
 }

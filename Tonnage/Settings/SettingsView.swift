@@ -48,7 +48,7 @@ struct SettingsView: View {
 
     @AppStorage(ProfileStore.Key.name) private var profileName = ""
     @AppStorage(ProfileStore.Key.goal) private var profileGoalRaw = TrainingGoal.recomp.rawValue
-    @AppStorage(ProfileStore.Key.experience) private var profileExperienceRaw = ExperienceLevel.returning.rawValue
+    @AppStorage(ProfileStore.Key.experience) private var profileExperienceRaw = ""
     @AppStorage(ProfileStore.Key.split) private var splitRaw = SplitPreset.upperLower.rawValue
     @State private var showSplitPicker = false
 
@@ -285,8 +285,8 @@ struct SettingsView: View {
                 .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            // Model
-            HStack {
+            // Model (only worth showing when there's a choice)
+            if CoachModel.available.count > 1 { HStack {
                 Text("Model").dsLabel()
                 Spacer()
                 Picker("Model", selection: $coachModelRaw) {
@@ -294,7 +294,7 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.menu)
                 .tint(Color.accent)
-            }
+            } }
 
             // API key
             Text("Anthropic API key").dsLabel()
@@ -703,6 +703,7 @@ struct SettingsView: View {
                     Image(systemName: "chevron.right")
                         .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
                 }
+                .contentShape(Rectangle())   // whole row, not just the label and chevron
             }
             .buttonStyle(.plain)
             Text(profileSummary)
@@ -713,7 +714,7 @@ struct SettingsView: View {
     private var profileSummary: String {
         let name = profileName.trimmingCharacters(in: .whitespaces)
         let goal = TrainingGoal(rawValue: profileGoalRaw)?.label ?? "Recomp"
-        let experience = ExperienceLevel(rawValue: profileExperienceRaw)?.label ?? "Returning"
+        let experience = ExperienceLevel(rawValue: profileExperienceRaw)?.label ?? "Experience not set"
         let who = name.isEmpty ? "Set your name" : name
         return "\(who) · \(goal) · \(experience) — personalizes your coach."
     }
@@ -734,6 +735,7 @@ struct SettingsView: View {
                     Image(systemName: "chevron.right")
                         .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
                 }
+                .contentShape(Rectangle())   // whole row, not just the label and chevron
             }
             .buttonStyle(.plain)
             Text("\(split.daysPerWeek) days/week — tap to change. Switching rewrites your program; logged workouts are kept.")
@@ -756,6 +758,7 @@ struct SettingsView: View {
                     Image(systemName: "chevron.right")
                         .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
                 }
+                .contentShape(Rectangle())   // whole row, not just the label and chevron
             }
             .buttonStyle(.plain)
             Text("The split, the 5-week block, and how your weights get suggested.")

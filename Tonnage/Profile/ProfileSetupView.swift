@@ -33,7 +33,7 @@ struct ProfileSetupView: View {
                                 .font(DSFont.displayXL)
                                 .foregroundStyle(Color.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text("Just enough to tailor your coaching. This stays on your device — your workouts and your coach are yours alone.")
+                            Text("Just enough to tailor your coaching. It's saved on your phone, and shared with the AI only when you ask Coach something.")
                                 .font(DSFont.callout)
                                 .foregroundStyle(Color.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -54,14 +54,21 @@ struct ProfileSetupView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     Button {
-                        // Don't fail silently: if the one required field is blank, say so.
-                        guard canFinish else {
-                            withAnimation(DS.spring) { showNameError = true }
-                            Haptics.warning()
-                            return
+                        // Close the keyboard first: that commits the word still being typed,
+                        // which otherwise was lost (typing "Sam" and tapping saved "Sa").
+                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                        to: nil, from: nil, for: nil)
+                        DispatchQueue.main.async {
+                            // Don't fail silently: if the one required field is blank, say so.
+                            guard canFinish else {
+                                withAnimation(DS.spring) { showNameError = true }
+                                Haptics.warning()
+                                return
+                            }
+                            name = name.trimmingCharacters(in: .whitespaces)
+                            Haptics.success()
+                            onFinish()
                         }
-                        Haptics.success()
-                        onFinish()
                     } label: {
                         Text(finishTitle)
                             .font(.system(.headline, weight: .bold))

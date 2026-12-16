@@ -137,7 +137,7 @@ struct MoveView: View {
                 .padding(.top, 2)
                 .transition(.opacity)
             } else {
-                Text("Pulls cardio (walks, runs, rides, stairs) from Apple Fitness and other apps. Strength workouts stay in Train.")
+                Text("Pulls cardio (walks, runs, rides, stairs) from Apple Fitness and other apps. Strength workouts stay on Today.")
                     .font(.system(.caption2))
                     .foregroundStyle(Color.textTertiary)
             }

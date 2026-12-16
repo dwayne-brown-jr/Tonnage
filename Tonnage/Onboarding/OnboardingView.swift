@@ -279,7 +279,7 @@ struct OnboardingView: View {
                     signalRow("bed.double.fill", "Sleep", "Last night vs. a 7.5h target")
                 }
                 connectControl
-                Text("Optional — and you can connect any time in Settings. Without it, everything else still works.")
+                Text("Optional — and you can connect any time under You. Without it, everything else still works.")
                     .font(DSFont.caption)
                     .foregroundStyle(Color.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -318,7 +318,7 @@ struct OnboardingView: View {
                     .background(Color.success.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
             } else {
                 // HealthKit hides read-permission status, so don't claim a false "connected".
-                Label("Permissions requested. Readiness needs an Apple Watch — if scores stay blank, open Health → Sharing and allow Tonnage.", systemImage: "info.circle")
+                Label("Permissions requested. Readiness needs an Apple Watch — if scores stay blank, open the Health app, tap your picture, then Apps › Tonnage and turn everything on.", systemImage: "info.circle")
                     .font(DSFont.caption).foregroundStyle(Color.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }

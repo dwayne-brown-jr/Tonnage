@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1C14"/>
+      <stop offset="1" stop-color="#0A0A0A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="512" r="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D4FF3A" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#D4FF3A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lime" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E2FF6B"/>
+      <stop offset="1" stop-color="#C6F221"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <g fill="url(#lime)">
+    <rect x="164" y="476" width="696" height="72" rx="36"/>
+    <rect x="216" y="380" width="68" height="264" rx="20"/>
+    <rect x="296" y="316" width="92" height="392" rx="26"/>
+    <rect x="636" y="316" width="92" height="392" rx="26"/>
+    <rect x="740" y="380" width="68" height="264" rx="20"/>
+  </g>
+</svg>

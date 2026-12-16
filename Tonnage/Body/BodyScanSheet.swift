@@ -33,7 +33,7 @@ struct BodyScanSheet: View {
                 case .error(let m):   errorView(m)
                 }
             }
-            .navigationTitle("Estimate from Photo")
+            .navigationTitle("Estimate from photo")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -141,7 +141,7 @@ struct BodyScanSheet: View {
 
     private var saveBar: some View {
         Button { commit() } label: {
-            Text("Save \(savableCount) Measurement\(savableCount == 1 ? "" : "s")")
+            Text("Save \(savableCount) measurement\(savableCount == 1 ? "" : "s")")
                 .font(.system(.headline, weight: .bold))
                 .foregroundStyle(savableCount == 0 ? Color.textSecondary : Color.onAccent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)

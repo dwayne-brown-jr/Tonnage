@@ -135,6 +135,15 @@ final class TrainStore {
         Haptics.success()
     }
 
+    /// Undo a rest day logged by mistake.
+    func removeRestDay(block: Int, date: Date) {
+        guard let context, let w = restEntry(block: block, on: date) else { return }
+        context.delete(w)
+        context.saveOrReport()
+        if workout === w { workout = nil }
+        Haptics.selection()
+    }
+
     /// The standalone rest entry for this block on a given calendar day, if one exists.
     /// Keyed on (block, calendar-day) — NOT week — so backdating a rest into a day that
     /// fell in a different program-week can't create a second entry for the same real day.

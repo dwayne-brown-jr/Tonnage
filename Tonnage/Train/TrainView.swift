@@ -270,6 +270,9 @@ struct TrainView: View {
                     onLog: {
                         store.logRestDay(block: selectedBlock, week: week, dayType: dayType, date: restDate)
                     },
+                    onUndo: {
+                        withAnimation(DS.snappySpring) { store.removeRestDay(block: selectedBlock, date: restDate) }
+                    },
                     onBackToWorkout: {
                         withAnimation(DS.snappySpring) { dayType = .lift }
                     }
@@ -380,10 +383,13 @@ struct TrainView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Button("End") { setDeload(false) }
-                .font(.system(.caption, weight: .bold))
-                .foregroundStyle(Color.accent)
-                .buttonStyle(.plain)
+            Button { setDeload(false) } label: {
+                Text("End")
+                    .font(.system(.caption, weight: .bold))
+                    .foregroundStyle(Color.accent)
+                    .padding(14).contentShape(Rectangle()).padding(-14)
+            }
+            .buttonStyle(.plain)
         }
         .padding(DS.Spacing.md)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
@@ -448,7 +454,7 @@ struct TrainView: View {
     private var largeHeader: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             TodayGreeting { blockMenu }
-            WeekDayStrip(workouts: allWorkouts)
+            WeekDayStrip(workouts: allWorkouts) { detailDay = DayRef(date: $0) }
             WeekSelector(week: $week, deloaded: deloadActive)
             DayTypeToggle(dayType: $dayType)
         }
@@ -521,6 +527,7 @@ struct TrainView: View {
                     .font(.system(.caption2, weight: .bold))
                     .foregroundStyle(Color.textTertiary)
             }
+            .padding(12).contentShape(Rectangle()).padding(-12)
         }
     }
 
@@ -552,7 +559,7 @@ struct TrainView: View {
                     }
                 }
             } label: {
-                Label(sessionSaved ? "Saved to Apple Health" : "Save Session to Apple Health",
+                Label(sessionSaved ? "Saved to Apple Health" : "Save session to Apple Health",
                       systemImage: sessionSaved ? "checkmark.circle.fill" : "heart.fill")
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(sessionSaved ? Color.success : Color.onAccent)
@@ -569,7 +576,7 @@ struct TrainView: View {
                 Button {
                     if let url = URL(string: "x-apple-health://") { openURL(url) }
                 } label: {
-                    Text("Couldn't save. Allow Workouts in Health → Sharing → Tonnage — tap to open Health.")
+                    Text("Couldn't save. Allow Workouts in the Health app (your picture › Apps › Tonnage). Tap to open Health.")
                         .font(.system(.caption2)).foregroundStyle(Color.accent)
                         .multilineTextAlignment(.center)
                 }
@@ -716,11 +723,12 @@ private struct RestDayView: View {
     let isLogged: Bool
     @Binding var date: Date
     let onLog: () -> Void
+    let onUndo: () -> Void
     let onBackToWorkout: () -> Void
 
     private var isToday: Bool { Calendar.current.isDateInToday(date) }
     private var dayLabel: String {
-        isToday ? "Today"
+        isToday ? "today"
                 : date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 
@@ -759,7 +767,7 @@ private struct RestDayView: View {
             .padding(.horizontal, DS.Spacing.sm)
 
             Button(action: onLog) {
-                Label(isLogged ? "Rest Logged for \(dayLabel)" : "Log Rest for \(dayLabel)",
+                Label(isLogged ? "Rest logged for \(dayLabel)" : "Log rest for \(dayLabel)",
                       systemImage: isLogged ? "checkmark.circle.fill" : "square.and.pencil")
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(isLogged ? Color.success : Color.onAccent)
@@ -773,10 +781,17 @@ private struct RestDayView: View {
             .buttonStyle(.plain)
             .disabled(isLogged)
 
+            if isLogged {
+                Button("Undo", action: onUndo)
+                    .font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(Color.textSecondary)
+                    .accessibilityLabel("Undo rest day")
+            }
+
             // Clear way back to logging lifts — subtle before you log, the obvious next
             // step (accent) once the rest is logged, so it's never a dead-end.
             Button(action: onBackToWorkout) {
-                Label("Back to Workout", systemImage: "arrow.uturn.backward")
+                Label("Back to workout", systemImage: "arrow.uturn.backward")
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(isLogged ? Color.onAccent : Color.textSecondary)
                     .frame(maxWidth: isLogged ? .infinity : nil)
@@ -786,6 +801,7 @@ private struct RestDayView: View {
                         RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
                             .fill(isLogged ? Color.accent : Color.clear)
                     )
+                    .contentShape(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
             }
             .buttonStyle(.plain)
         }

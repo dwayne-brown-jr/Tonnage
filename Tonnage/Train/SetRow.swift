@@ -48,7 +48,7 @@ struct SetRow: View {
         .opacity(set.isWarmup ? 0.8 : (set.completed ? 1 : 0.92))
         .contextMenu {
             Button(action: onToggleWarmup) {
-                Label(set.isWarmup ? "Mark as Working Set" : "Mark as Warm-up",
+                Label(set.isWarmup ? "Mark as working set" : "Mark as Warm-up",
                       systemImage: set.isWarmup ? "dumbbell" : "flame")
             }
             if let onAddDropSet, !set.isWarmup {

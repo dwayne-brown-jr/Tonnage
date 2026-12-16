@@ -95,7 +95,7 @@ struct BodyView: View {
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Color.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Estimate from Photo")
+                    Text("Estimate from photo")
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Text("AI reads a photo into rough measurements you confirm")
                         .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
@@ -300,7 +300,7 @@ struct BodyView: View {
     private var photosCard: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             HStack {
-                Text("Progress Photos").dsLabel()
+                Text("Progress photos").dsLabel()
                 Spacer()
                 storageMenu
             }
@@ -309,7 +309,7 @@ struct BodyView: View {
             }
             HStack(spacing: DS.Spacing.sm) {
                 PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
-                    Label(photos.isEmpty ? "Add Your First Photo" : "Add Photo", systemImage: "camera.fill")
+                    Label(photos.isEmpty ? "Add your first photo" : "Add photo", systemImage: "camera.fill")
                         .font(.system(.subheadline, weight: .bold))
                         .foregroundStyle(photos.isEmpty ? Color.onAccent : Color.accent)
                         .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
@@ -351,6 +351,7 @@ struct BodyView: View {
                 if let data = ProgressPhotoStore.data(for: photo), let ui = UIImage(data: data) {
                     Image(uiImage: ui).resizable().scaledToFill()
                         .frame(width: 116, height: 156).clipped()
+                        .allowsHitTesting(false)   // clipped overflow still catches taps
                 } else {
                     ZStack {
                         Color.surfaceElevated2
@@ -450,7 +451,7 @@ private struct BodyMeasurementSheet: View {
                 }
                 .padding(DS.Spacing.xl)
             }
-            .navigationTitle("Log Measurement")
+            .navigationTitle("Log measurement")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -511,6 +512,7 @@ private struct PhotoCompareView: View {
                     .resizable().scaledToFill()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
+                    .allowsHitTesting(false)   // clipped overflow still catches taps
             } else {
                 ZStack {
                     Color.surfaceElevated

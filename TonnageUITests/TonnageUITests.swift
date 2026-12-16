@@ -41,6 +41,27 @@ final class TonnageUITests: XCTestCase {
                       "Train should show the session hero after tapping Train")
     }
 
+    /// The day-type toggle sits just above the session card. The card's photo once
+    /// overflowed its frame and swallowed taps on the toggle, so this walks the rest flow:
+    /// switch, log, undo, and back to the workout.
+    @MainActor
+    func testRestDayToggleLogAndUndo() throws {
+        let app = launchedApp()
+        XCTAssertTrue(app.buttons["train.hero.start"].waitForExistence(timeout: 10))
+        for type in ["Full rest", "Active rest"] {
+            app.buttons[type].firstMatch.tap()
+            let log = app.buttons["Log rest for today"]
+            XCTAssertTrue(log.waitForExistence(timeout: 5), "\(type) should show the log button")
+        }
+        app.buttons["Log rest for today"].tap()
+        XCTAssertTrue(app.buttons["Rest logged for today"].waitForExistence(timeout: 5))
+        app.buttons["Undo rest day"].tap()
+        XCTAssertTrue(app.buttons["Log rest for today"].waitForExistence(timeout: 5),
+                      "Undo should clear the logged rest day")
+        app.buttons["Back to workout"].tap()
+        XCTAssertTrue(app.buttons["train.hero.start"].waitForExistence(timeout: 5))
+    }
+
     @MainActor
     func testWorkoutPlayerOpensFromHero() throws {
         let app = launchedApp()

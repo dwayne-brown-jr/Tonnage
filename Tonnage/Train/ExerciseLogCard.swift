@@ -354,7 +354,7 @@ struct ExerciseLogCard: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
-                    .padding(4).contentShape(Rectangle())
+                    .padding(4).padding(10).contentShape(Rectangle()).padding(-10)
             }
             .buttonStyle(.plain)
         }

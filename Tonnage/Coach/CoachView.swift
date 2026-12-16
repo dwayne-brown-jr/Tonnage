@@ -21,7 +21,12 @@ struct CoachView: View {
     @AppStorage("train.focusDayType") private var focusDayType = DayType.lift.rawValue
     @FocusState private var inputFocused: Bool
 
-    private var model: CoachModel { CoachModel(rawValue: modelRaw) ?? .haiku }
+    /// The stored choice, clamped to what this key can use (an old "Deep" pick on the
+    /// shared key would otherwise show "Deep" while Fast answers).
+    private var model: CoachModel {
+        let stored = CoachModel(rawValue: modelRaw) ?? .haiku
+        return CoachModel.available.contains(stored) ? stored : (CoachModel.available.first ?? .haiku)
+    }
 
     private let suggestions = [
         "How did my week look?",
@@ -112,7 +117,7 @@ struct CoachView: View {
                 Text("Your coach").font(DSFont.title).foregroundStyle(Color.textPrimary)
                 Text(vm.hasKey
                      ? "Ask about your week, a swap, or how to train around your recovery."
-                     : "Add your Anthropic API key in Settings, then ask away.")
+                     : "Add your Anthropic API key under You, then ask away.")
                     .font(DSFont.callout).foregroundStyle(Color.textSecondary).multilineTextAlignment(.center)
             }
             if vm.usingSharedKey {
@@ -153,6 +158,7 @@ struct CoachView: View {
                 } label: {
                     Label("Retry", systemImage: "arrow.clockwise")
                         .font(.system(.caption, weight: .bold)).foregroundStyle(Color.accent)
+                        .padding(12).contentShape(Rectangle()).padding(-12)
                 }
                 .buttonStyle(.plain)
             }

@@ -103,8 +103,8 @@ public enum CoachContext {
         let limitsLine = limits.isEmpty ? "" : "\nTrain around these limitations they flagged: \(limits)."
         let splitClause = split.map { "a \($0.daysPerWeek)-day \($0.label) split" } ?? "a 4-day Upper/Lower split"
         return """
-        You are strength coach to \(who). \(subject) \(profile.experience.coachPhrase)\(statsPart), on \(splitClause), training for \(profile.goal.coachPhrase).\(limitsLine)
-        \(profile.coachingClause) Bias accessory volume toward the muscles they want to bring up, and keep exercise choices realistic for their equipment.
+        You are strength coach to \(who). \(subject) \(profile.experiencePhrase)\(statsPart), on \(splitClause), training for \(profile.goal.coachPhrase).\(limitsLine)
+        \(profile.coachingClause) Bias accessory volume toward the muscles they want to bring up, and keep exercise choices realistic for their equipment. \(CoachProfile.noInventionRule)
         Philosophy: RAMP first, push later — Week 1 is intentionally light to let connective tissue catch up; don't let them ego-lift early. Effort is tracked as reps in reserve ("reps left"): hit the prescribed reps-left target → +5 lb next week; 0–1 reps left → hold weight, add reps; failed reps → swap or deload. Pattern detection across weeks matters more than any single session — look for stalls, fatigue signals, imbalances. Active-rest conditioning (walks, stairs, bike) on off days counts toward total fatigue and recovery — don't double-load.
         \(CoachingPrinciples.evidenceBased)
         When HealthKit data is available, use it: poor recent sleep or elevated resting HR → pull back intensity that day. Read the bodyweight trend against their goal (recomp: steady or slowly down while strength climbs; size: gaining slowly; strength: roughly stable).
@@ -294,7 +294,10 @@ public enum CoachContext {
             let exercises = w.orderedExercises.compactMap { ex -> String? in
                 guard let top = ex.topSet else { return nil }
                 let reserve = top.rpe.map { " · \(CoachEngine.repsLeftLabel(fromRPE: $0)) left" } ?? ""
-                return "\(PromptSafety.name(ex.name)) \(fmt(top.weight))×\(top.reps)\(reserve)"
+                let summary = ExerciseLibrary.setSummary(name: ex.name, isCardio: ex.isCardio, weight: top.weight,
+                                                         reps: top.reps, durationSeconds: top.durationSeconds,
+                                                         distanceMiles: top.distanceMiles, flights: top.flights)
+                return "\(PromptSafety.name(ex.name)) \(summary)\(reserve)"
             }
             var line = "- \(header): " + (exercises.isEmpty ? "no completed sets" : exercises.joined(separator: "; "))
             let note = PromptSafety.quoted(w.notes)

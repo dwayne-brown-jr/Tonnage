@@ -22,6 +22,7 @@ struct DataView: View {
 
     @State private var selectedExercise: String?
     @State private var scrubWeek: Int?
+    @State private var weightSaveFailed = false
     @State private var showWeightEntry = false
     @State private var shareItem: ShareImageItem?
     @State private var showWorkoutPicker = false
@@ -87,7 +88,7 @@ struct DataView: View {
                         } else {
                             EmptyStateView(systemImage: "chart.line.uptrend.xyaxis",
                                            title: "No data yet",
-                                           message: "Log a few sets in Train and your progression shows up here.")
+                                           message: "Log a workout on Today and your progression shows up here.")
                                 .frame(minHeight: 360)
                         }
                         bodyNavCard
@@ -105,7 +106,14 @@ struct DataView: View {
         .onChange(of: names) { _, _ in syncSelection() }
         .task { if health.hasRequested { await health.refresh() } }
         .sheet(isPresented: $showWeightEntry) {
-            WeightEntrySheet { pounds in Task { await health.saveBodyMass(pounds: pounds) } }
+            WeightEntrySheet { pounds in
+                Task { if !(await health.saveBodyMass(pounds: pounds)) { weightSaveFailed = true } }
+            }
+        }
+        .alert("Couldn't save to Apple Health", isPresented: $weightSaveFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Allow Tonnage to write body weight in Settings › Health › Data Access & Devices › Tonnage, then try again.")
         }
         .sheet(item: $shareItem) { ShareSheet(items: [$0.activityItem]) }
         .sheet(isPresented: $showWorkoutPicker) { WorkoutPickerSheet(workouts: shareableWorkouts) }
@@ -137,9 +145,9 @@ struct DataView: View {
     private var weekStripCard: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             HStack(spacing: 0) {
-                Text("Last 7 Days").dsLabel()
-                InfoPopoverButton(title: "Last 7 Days",
-                    message: "Your week at a glance — Lift, Active Rest, Full Rest, or Cardio per day. Rest days you log in Train show up here, and a long run without a full rest will nudge you to take one.")
+                Text("Last 7 days").dsLabel()
+                InfoPopoverButton(title: "Last 7 days",
+                    message: "Your week at a glance — Lift, active rest, full rest or cardio per day. Rest days you log on Today show up here, and a long run without a full rest will nudge you to take one.")
             }
             HStack(spacing: DS.Spacing.xs) {
                 ForEach(last7Days, id: \.self) { day in
@@ -222,7 +230,7 @@ struct DataView: View {
     private var shareMenu: some View {
         Menu {
             if !shareableWorkouts.isEmpty {
-                Button { showWorkoutPicker = true } label: { Label("Share a Workout…", systemImage: "dumbbell.fill") }
+                Button { showWorkoutPicker = true } label: { Label("Share a workout…", systemImage: "dumbbell.fill") }
             }
             if let s = weekSummary {
                 Button { shareWeekSummary(s) } label: { Label("Share this week", systemImage: "calendar") }
@@ -548,8 +556,8 @@ struct DataView: View {
             VStack(alignment: .leading, spacing: DS.Spacing.md) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Sets per Muscle").dsLabel()
-                        InfoPopoverButton(title: "Sets per Muscle",
+                        Text("Sets per muscle").dsLabel()
+                        InfoPopoverButton(title: "Sets per muscle",
                             message: "Hard working sets per muscle this week. For growth, target ~10–20 per muscle weekly — the shaded zone. Gray = under, orange = over.")
                         Spacer()
                         Text("Week \(wk)")
@@ -1053,7 +1061,7 @@ private struct WorkoutPickerSheet: View {
                     }
                 }
             }
-            .navigationTitle("Share a Workout")
+            .navigationTitle("Share a workout")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

@@ -275,7 +275,7 @@ struct EditExerciseSheet: View {
 
     @MainActor private func askCoach() async {
         guard let route = CoachKey.route else {
-            aiError = "Add your Anthropic API key in Settings to ask Coach."
+            aiError = "Add your Anthropic API key under You to ask Coach."
             return
         }
         aiError = nil

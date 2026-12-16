@@ -74,12 +74,12 @@ struct RecoveryView: View {
                                       info: "Total time asleep, anchored to each wake-up day. Sleep is when you adapt to training — a consistent 7–9 hours supports recovery and performance.")
                             sleepStagesCard
                             if !series.bodyTempC.isEmpty {
-                                trendCard("Body Temp", series: series.bodyTempC, unit: "°C", decimals: 1,
+                                trendCard("Body temp", series: series.bodyTempC, unit: "°C", decimals: 1,
                                           fixedDomain: tightDomain(series.bodyTempC, minPad: 0.3),
                                           info: "Your overnight skin temperature (from a ring like Oura). Readiness watches the change vs your own baseline — a rise of a few tenths of a degree often shows up a day before illness or when you're not fully recovered.")
                             }
                             if !series.respiratoryRate.isEmpty {
-                                trendCard("Respiratory Rate", series: series.respiratoryRate, unit: "br/min",
+                                trendCard("Respiratory rate", series: series.respiratoryRate, unit: "br/min",
                                           fixedDomain: tightDomain(series.respiratoryRate, minPad: 1),
                                           info: "Breaths per minute while you sleep. Steady is good; an elevated rate vs your baseline is an early stress or illness signal that pulls readiness down.")
                             }
@@ -301,8 +301,8 @@ struct RecoveryView: View {
         if let s = sleepStages, s.total > 0 {
             VStack(alignment: .leading, spacing: DS.Spacing.md) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Sleep Stages").dsLabel()
-                    InfoPopoverButton(title: "Sleep Stages",
+                    Text("Sleep stages").dsLabel()
+                    InfoPopoverButton(title: "Sleep stages",
                         message: "Deep sleep drives physical recovery and muscle repair; REM supports memory and mood; core (light) sleep makes up most of the night. More deep + REM generally means a more restorative night.")
                     Spacer()
                     Text(String(format: "%.1f h", s.total))

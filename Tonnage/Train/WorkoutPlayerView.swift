@@ -334,8 +334,9 @@ struct WorkoutPlayerView: View {
                    label: "",
                    metrics: ExerciseLibrary.metrics(for: ex.name, isCardio: ex.isCardio),
                    onToggleComplete: { log(set, in: ex) },
-                   onToggleWarmup: {},
-                   onDelete: {},
+                   onToggleWarmup: { set.isWarmup.toggle(); store.save() },
+                   onDelete: { store.deleteSet(set, from: ex) },
+                   onMetaChanged: { store.save() },
                    showsCompleteButton: false)
         }
     }

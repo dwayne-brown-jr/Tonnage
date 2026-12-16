@@ -2,7 +2,7 @@ import SwiftUI
 import TonnageCore
 
 /// What actually happened on one calendar day — reached by tapping a day in the DATA
-/// "Last 7 Days" strip. Sessions are otherwise only reachable by rebuilding their program
+/// "Last 7 days" strip. Sessions are otherwise only reachable by rebuilding their program
 /// slot (block → week → day chip), which is no help when the question is "what did I lift
 /// on Tuesday?".
 struct DayDetailSheet: View {
@@ -160,13 +160,21 @@ struct DayDetailSheet: View {
                 .foregroundStyle(Color.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(ex.orderedSets.filter { $0.completed && !$0.isWarmup }
-                    .map { "\(CoachEngine.fmt($0.weight)) × \($0.reps)" }
+                    .map { setSummary($0, in: ex) }
                     .joined(separator: "   "))
                 .font(.system(.caption, design: .monospaced))
                 .foregroundStyle(Color.accent)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One set in the units that exercise is logged in: load × reps for lifts, the hold
+    /// time for planks, time / distance / flights for cardio (never "0 × 0").
+    private func setSummary(_ set: LoggedSet, in ex: LoggedExercise) -> String {
+        ExerciseLibrary.setSummary(name: ex.name, isCardio: ex.isCardio, weight: set.weight, reps: set.reps,
+                                   durationSeconds: set.durationSeconds, distanceMiles: set.distanceMiles,
+                                   flights: set.flights)
     }
 
     private func activityCard(_ activity: Activity) -> some View {

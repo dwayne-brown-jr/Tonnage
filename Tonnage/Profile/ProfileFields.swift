@@ -11,12 +11,13 @@ struct ProfileFields: View {
     @AppStorage(ProfileStore.Key.height) private var heightInches = 0
     @AppStorage(ProfileStore.Key.weight) private var weightLb = 0
     @AppStorage(ProfileStore.Key.goal) private var goalRaw = TrainingGoal.recomp.rawValue
-    @AppStorage(ProfileStore.Key.experience) private var experienceRaw = ExperienceLevel.returning.rawValue
+    // Nothing picked until they answer; an unanswered level isn't sent as "returning".
+    @AppStorage(ProfileStore.Key.experience) private var experienceRaw = ""
     @AppStorage(ProfileStore.Key.limitations) private var limitations = ""
 
     private var sex: BiologicalSex { BiologicalSex(rawValue: sexRaw) ?? .unspecified }
     private var goal: TrainingGoal { TrainingGoal(rawValue: goalRaw) ?? .recomp }
-    private var experience: ExperienceLevel { ExperienceLevel(rawValue: experienceRaw) ?? .returning }
+    private var experience: ExperienceLevel? { ExperienceLevel(rawValue: experienceRaw) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.lg) {
@@ -86,7 +87,7 @@ struct ProfileFields: View {
     }
 
     private func chips<T: Identifiable & Hashable>(
-        _ options: [T], selected: T, label: KeyPath<T, String>, pick: @escaping (T) -> Void
+        _ options: [T], selected: T?, label: KeyPath<T, String>, pick: @escaping (T) -> Void
     ) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: DS.Spacing.sm)], spacing: DS.Spacing.sm) {
             ForEach(options) { option in
@@ -97,6 +98,8 @@ struct ProfileFields: View {
                 } label: {
                     Text(option[keyPath: label])
                         .font(.system(.subheadline, weight: .semibold))
+                        .lineLimit(1).minimumScaleFactor(0.8)   // "Prefer not to say" touched the edges
+                        .padding(.horizontal, 6)
                         .foregroundStyle(isSelected ? Color.onAccent : Color.textPrimary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, DS.Spacing.sm + 2)

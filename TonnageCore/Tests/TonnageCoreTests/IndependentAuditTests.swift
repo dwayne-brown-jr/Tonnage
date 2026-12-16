@@ -168,6 +168,20 @@ struct AuditVerifiedCorrectTests {
         #expect(CoachEngine.nextSetCue(loggedRPE: 5, targetRPE: 8, isCompound: true, holdProgression: true).weightDeltaLb == 0)
     }
 
+    @Test("Set summaries use the exercise's own units")
+    func setSummaryUnits() {
+        #expect(ExerciseLibrary.setSummary(name: "Barbell Back Squat", isCardio: false, weight: 145, reps: 5,
+                                           durationSeconds: nil, distanceMiles: nil, flights: nil) == "145 × 5")
+        #expect(ExerciseLibrary.setSummary(name: "Pull-Up", isCardio: false, weight: 0, reps: 8,
+                                           durationSeconds: nil, distanceMiles: nil, flights: nil) == "BW × 8")
+        #expect(ExerciseLibrary.setSummary(name: "Plank", isCardio: false, weight: 0, reps: 0,
+                                           durationSeconds: 45, distanceMiles: nil, flights: nil) == "0:45")
+        #expect(ExerciseLibrary.setSummary(name: "Stair Master", isCardio: true, weight: 0, reps: 0,
+                                           durationSeconds: 1200, distanceMiles: nil, flights: 60) == "20:00 · 60 fl")
+        #expect(ExerciseLibrary.setSummary(name: "Bike", isCardio: true, weight: 0, reps: 0,
+                                           durationSeconds: nil, distanceMiles: nil, flights: nil) == "done")
+    }
+
     @Test("Reps-left targets round-trip to RPE")
     func repsLeftRoundTrip() {
         #expect(CoachEngine.rpeTarget(fromRepsLeft: "3→2→2") == "7→8→8")

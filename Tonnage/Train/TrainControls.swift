@@ -142,6 +142,7 @@ struct DayTypeToggle: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, DS.Spacing.sm)
                     .background(Capsule().fill(selected ? Color.surfaceElevated2 : Color.clear))
+                    .contentShape(Capsule())   // the whole segment, not just its text
                 }
                 .buttonStyle(.plain)
             }

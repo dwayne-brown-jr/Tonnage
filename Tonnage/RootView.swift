@@ -41,7 +41,8 @@ struct RootView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             tabs
-            if restTimer.isVisible && !keyboardVisible {
+            // Hidden on Coach, where it would sit on the message box (the timer keeps running).
+            if restTimer.isVisible && !keyboardVisible && selection != .coach {
                 RestTimerBar()
                     .padding(.bottom, 64)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -86,6 +87,13 @@ struct RootView: View {
                 // A named profile, or the profile cover opens over TRAIN and blocks every tap.
                 if !ProfileStore.isComplete { UserDefaults.standard.set("UI Test", forKey: ProfileStore.Key.name) }
                 DemoData.seedTrainingData(in: modelContext)
+                // Start every test run on the same screen: the first unlogged week (demo data
+                // seeds weeks 1–3), the first session, no deload. Otherwise whatever was left
+                // on screen by hand carries into the next run.
+                let defaults = UserDefaults.standard
+                defaults.set(4, forKey: "train.week")
+                defaults.set(0, forKey: "train.sessionIndex")
+                defaults.removeObject(forKey: "train.deloadOverride")
                 if ProcessInfo.processInfo.arguments.contains("-playerFixture") {
                     DemoData.applyPlayerFixture(in: modelContext)
                 }

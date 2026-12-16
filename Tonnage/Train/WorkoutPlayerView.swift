@@ -231,6 +231,12 @@ struct WorkoutPlayerView: View {
                     .font(.system(.subheadline))
                     .foregroundStyle(Color.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if store.needsStartingWeight(ex) {
+                    Text(store.startingWeightHint)
+                        .font(.system(.footnote, weight: .medium))
+                        .foregroundStyle(Color.accent)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let next = upNext(after: ex, set: set) {
                     Text(next)
                         .font(.system(.footnote))
@@ -592,7 +598,8 @@ struct WorkoutPlayerView: View {
 
     /// Last comparable session's set in the same working slot.
     private func ghost(for set: LoggedSet, in ex: LoggedExercise) -> LastTopSet? {
-        guard !set.isWarmup, !set.isDropSet,
+        // In a deload, last week's full load is the thing to avoid: don't offer it.
+        guard !set.isWarmup, !set.isDropSet, !store.isDeloadWeek,
               let lastSets = store.guidance[ex.name]?.lastSets,
               let n = ex.orderedSets.filter({ !$0.isWarmup && !$0.isDropSet }).firstIndex(where: { $0 === set }),
               lastSets.indices.contains(n) else { return nil }

@@ -168,6 +168,23 @@ struct AuditVerifiedCorrectTests {
         #expect(CoachEngine.nextSetCue(loggedRPE: 5, targetRPE: 8, isCompound: true, holdProgression: true).weightDeltaLb == 0)
     }
 
+    @Test("Reps-left targets round-trip to RPE")
+    func repsLeftRoundTrip() {
+        #expect(CoachEngine.rpeTarget(fromRepsLeft: "3→2→2") == "7→8→8")
+        #expect(CoachEngine.rpeTarget(fromRepsLeft: "4+") == "6")
+        #expect(CoachEngine.rpeTarget(fromRepsLeft: "2") == "8")
+        #expect(CoachEngine.rpeTarget(fromRepsLeft: CoachEngine.repsLeftTarget(from: "7→8→9")) == "7→8→9")
+        #expect(CoachEngine.rpeTarget(fromRepsLeft: "easy") == "easy")
+    }
+
+    @Test("BW label only for bodyweight moves")
+    func bodyweightDetection() {
+        #expect(ExerciseLibrary.isBodyweight("Pull-Up"))
+        #expect(ExerciseLibrary.isBodyweight("Plank"))
+        #expect(!ExerciseLibrary.isBodyweight("Front Squat"))
+        #expect(!ExerciseLibrary.isBodyweight("DB Walking Lunge"))
+    }
+
     @Test("A deload week never cues more load, however easy the set felt")
     func deloadHoldsSetCue() {
         let cue = CoachEngine.nextSetCue(loggedRPE: 5, targetRPE: 8, isCompound: true, isDeload: true)

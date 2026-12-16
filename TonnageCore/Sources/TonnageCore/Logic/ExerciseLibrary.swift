@@ -747,17 +747,8 @@ public extension ExerciseLibrary {
     static func isCompound(_ name: String) -> Bool { compoundNames.contains(normalize(name)) }
 
     /// Moves normally done with no external load, so a 0 lb set reads as "BW".
-    /// A loaded variant ("Weighted Dip", "DB Lunge") doesn't count.
-    public static func isBodyweight(_ name: String) -> Bool {
-        let n = normalize(name)
-        if ["weighted", "db ", "dumbbell", "barbell", "kettlebell", "cable", "machine"].contains(where: n.contains) {
-            return false
-        }
-        return ["bodyweight", "push-up", "push up", "pushup", "pull-up", "pull up", "pullup",
-                "chin-up", "chin up", "chinup", "dip", "plank", "sit-up", "situp", "crunch",
-                "burpee", "hanging", "inverted row", "mountain climber", "dead bug", "bird dog",
-                "glute bridge", "air squat", "pistol"].contains(where: n.contains)
-    }
+    /// Uses the same equipment classification as the load increments.
+    static func isBodyweight(_ name: String) -> Bool { equipment(for: name) == .bodyweight }
 
     private static let compoundNames: Set<String> = Set([
         "Barbell Bench Press", "DB Bench Press", "Incline Barbell Press", "Incline DB Press",

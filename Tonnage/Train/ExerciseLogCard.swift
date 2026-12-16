@@ -267,6 +267,13 @@ struct ExerciseLogCard: View {
 
             Divider().overlay(Color.hairline)
 
+            if store.needsStartingWeight(exercise) {
+                Label(store.startingWeightHint, systemImage: "scalemass")
+                    .font(.system(.caption, weight: .medium))
+                    .foregroundStyle(Color.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             if !loggingTipSeen && isLoaded { loggingTipBanner }
 
             VStack(spacing: DS.Spacing.xs) {
@@ -387,7 +394,8 @@ struct ExerciseLogCard: View {
     /// Last week's matching working set for the set at `index` (warm-ups don't consume
     /// a ghost slot, so working set N always lines up with last week's working set N).
     private func ghost(forIndex index: Int) -> LastTopSet? {
-        guard isLoaded, let lastSets = guidance?.lastSets, !lastSets.isEmpty else { return nil }
+        // In a deload, last week's numbers are the load to avoid: don't offer them.
+        guard isLoaded, !store.isDeloadWeek, let lastSets = guidance?.lastSets, !lastSets.isEmpty else { return nil }
         let sets = exercise.orderedSets
         guard index < sets.count, !sets[index].isWarmup, !sets[index].isDropSet else { return nil }
         let workingIndex = sets.prefix(index + 1).filter { !$0.isWarmup && !$0.isDropSet }.count - 1

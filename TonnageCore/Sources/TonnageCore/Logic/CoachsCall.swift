@@ -246,6 +246,25 @@ public enum CoachEngine {
         return targets.map { repsLeftLabel(fromRPE: $0) }.joined(separator: "→")
     }
 
+    /// The inverse, for editing in reps left: "3→2→2" → "7→8→8", "4+" → "6".
+    /// Text with no numbers passes through unchanged.
+    public static func rpeTarget(fromRepsLeft repsLeft: String) -> String {
+        var out: [String] = []
+        var token = ""
+        func flush() {
+            if let left = Double(token) {
+                let rpe = min(max(10 - left, rpeTargetRange.lowerBound), rpeTargetRange.upperBound)
+                out.append(fmt(rpe))
+            }
+            token = ""
+        }
+        for ch in repsLeft {
+            if ch.isNumber || ch == "." { token.append(ch) } else { flush() }
+        }
+        flush()
+        return out.isEmpty ? repsLeft : out.joined(separator: "→")
+    }
+
     /// Cue for the NEXT set from the set you just logged. `gap` = target − logged;
     /// positive means it came in easier than planned (room to add load). Bigger jumps
     /// are reserved for compounds. `increment` is one load step for this lift (5 lb by

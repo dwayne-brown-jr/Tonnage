@@ -33,6 +33,10 @@ struct EditExerciseSheet: View {
     @State private var sets: Double
     @State private var repRange: String
     @State private var rpeTarget: String
+    /// What was stored and what the field first showed, so an untouched field saves
+    /// the stored RPE exactly (reps left "4+" covers both RPE 5 and 6).
+    private let storedRPE: String
+    private let initialEffortText: String
     @State private var notes: String
     @State private var aiSwaps: [String] = []
     @State private var aiLoading = false
@@ -50,7 +54,12 @@ struct EditExerciseSheet: View {
         _repRange = State(initialValue: exercise?.repRange ?? (mode == .addCustom ? "8-12" : ""))
         // Keep the slot's effort target on a swap — you're changing the movement, not the
         // set/rep scheme. Notes are movement-specific, so those reset.
-        _rpeTarget = State(initialValue: exercise?.rpeTarget ?? (mode == .addCustom ? "8" : ""))
+        // Lifts are edited in reps left, as shown everywhere else; stored as RPE (10 − left).
+        let storedRPE = exercise?.rpeTarget ?? (mode == .addCustom ? "8" : "")
+        let shown = (exercise?.isCardio ?? false) ? storedRPE : CoachEngine.repsLeftTarget(from: storedRPE)
+        _rpeTarget = State(initialValue: shown)
+        self.storedRPE = storedRPE
+        self.initialEffortText = shown
         _notes = State(initialValue: mode == .swap ? "" : (exercise?.prescriptionNotes ?? ""))
     }
 
@@ -78,11 +87,10 @@ struct EditExerciseSheet: View {
                         }
                         textField(isCardio ? "Prescription" : "Rep range", text: $repRange,
                                   placeholder: isCardio ? "e.g. 10 min" : "e.g. 8-10")
-                        textField(isCardio ? "Effort" : "Target RPE per set", text: $rpeTarget,
-                                  placeholder: isCardio ? "e.g. easy" : "e.g. 7→8→8")
+                        textField(isCardio ? "Effort" : "Reps left per set", text: $rpeTarget,
+                                  placeholder: isCardio ? "e.g. easy" : "e.g. 3→2→2")
                         if !isCardio {
-                            // The card shows effort as reps left; say how the two relate.
-                            Text("RPE 8 means 2 reps left in the tank, RPE 10 means none.")
+                            Text("Reps you could still do at the end of each set. One number applies to every set.")
                                 .font(.system(.caption))
                                 .foregroundStyle(Color.textTertiary)
                                 .padding(.top, -DS.Spacing.sm)
@@ -332,6 +340,14 @@ struct EditExerciseSheet: View {
 
     private func save() {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let rpeTarget: String
+        if self.rpeTarget == initialEffortText {
+            rpeTarget = storedRPE                       // untouched: keep exactly what was stored
+        } else if isCardio {
+            rpeTarget = self.rpeTarget                  // free text ("easy")
+        } else {
+            rpeTarget = CoachEngine.rpeTarget(fromRepsLeft: self.rpeTarget)
+        }
         switch mode {
         case .addCustom:
             store.addCustomExercise(name: trimmed, isCompound: isCompound, isCardio: isCardio,

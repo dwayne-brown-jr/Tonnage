@@ -5,7 +5,7 @@ Each finding has a severity, what happened, and its status.
 
 Severity: **P0** crash or data loss · **P1** broken feature or wrong data · **P2** confusing UX · **P3** polish (spacing, sizing, copy).
 
-**Summary:** 39 findings: 1 P0, 2 P1, 10 P2, 26 P3. 33 fixed, 5 open (listed at the end), and 1 (M2) turned out to be demo data only.
+**Summary:** 39 findings: 1 P0, 2 P1, 10 P2, 26 P3. 36 fixed; 3 needed no change (M2 demo data only, T16 icon colour by design, D5 intentional program names).
 
 ## Today tab
 
@@ -21,12 +21,12 @@ Severity: **P0** crash or data loss · **P1** broken feature or wrong data · **
 | T8 | P3 | Reps-left menu has no title; "Skip" at the top reads like "skip the set". | Fixed (card and player): titled "Reps left in the tank"; "Skip" became "Don't record effort" at the bottom |
 | T9 | P2 | Plate calculator opens at half height with "Use 85 lb" below the fold. | Fixed: button pinned to the bottom of the sheet |
 | T10 | P3 | Plate calculator: Target and Bar fields are different widths (labels not aligned); plate labels "10 10" still monospaced; "Plate Calculator", "Per Side" in title case; "loaded · per bar" is unclear. | Fixed: fixed-width fields, proportional digits, sentence case, "total on the bar" |
-| T11 | P2 | Edit prescription speaks RPE ("RPE Target 7→8→8") while the rest of the app speaks reps left ("3→2→2 left"). | Partly fixed: labelled "Target RPE per set" with a line explaining RPE 8 = 2 reps left. Editing in reps left directly is still open |
+| T11 | P2 | Edit prescription speaks RPE ("RPE Target 7→8→8") while the rest of the app speaks reps left ("3→2→2 left"). | Fixed: field is "Reps left per set" (e.g. 3→2→2), converted to RPE on save; an untouched field keeps the stored value exactly. Core test added |
 | T12 | P3 | Edit prescription: Compound/Cardio are rounded rectangles, not pills; "Sets" label sits inline while other field labels sit above; title-case labels. | Fixed |
 | T13 | P3 | Rest bar has a lime outline, unlike the other surfaces. | Fixed: soft shadow instead, so it still lifts off the cards it floats over |
-| T14 | P2 | After a swap, the new lift has no history so its sets start at 0 lb with no hint to set a weight. | Open |
+| T14 | P2 | After a swap, the new lift has no history so its sets start at 0 lb with no hint to set a weight. | Fixed: card and player say "New lift: set a starting weight…" (aiming for 4–5 reps left in a deload) |
 | T15 | P3 | Day-type control reads "Active Rest", "Full Rest" (title case). | Fixed |
-| T16 | P3 | Recovery sheet: the Insights card had an outline and an off-palette orange icon. | Outline fixed; icon colour open |
+| T16 | P3 | Recovery sheet: the Insights card had an outline and an orange icon. | Outline fixed. The orange is the design system's `warning` token, used on purpose for caution insights: no change |
 
 Checked and working: block menu opens; early deload applies ~60% loads (145 → 85 lb) and can be ended; ticking a set starts rest and updates Sets / Reps / Volume correctly (1 · 5 · 425 lb = 85 × 5); week bars pick up today's set; plate calculator math (45 bar + 2 × 10 per side = 85) and "Use 85 lb"; Edit prescription saves; Swap (Front Squat) replaces the lift and shows the muscle comparison; the How-to sheet opens and closes; Warm-up ramp adds 3 warm-ups (45 × 10, 50 × 5, 70 × 3) ahead of the work sets; the Recovery sheet opens with all charts.
 
@@ -39,7 +39,7 @@ Checked and working: block menu opens; early deload applies ~60% loads (145 → 
 | P3 | P2 | The elapsed clock ran from opening the player, then jumped back to 0:00 when the first set was logged. | Fixed: counts from whichever is earlier, so it never goes backwards |
 | P4 | P2 | "Finish" with 1 of 19 sets done ended the workout straight away, with no way back. | Fixed: asks "Finish with 1 of 19 sets logged?" with Finish workout / Keep going |
 | P5 | P3 | Finish screen said "1 sets" / "5 reps" under tiles already labelled Sets and Reps. | Fixed: unit dropped |
-| P6 | P3 | Deload week: the "Last time 145 × 5" chip offers last week's full load. | Open |
+| P6 | P3 | Deload week: the "Last time 145 × 5" chip offers last week's full load. | Fixed: hidden in deload weeks, in the player and on the cards' "Last wk" lines |
 
 Checked and working: Start opens on the right set at the deload load (85 lb); reps-left picks; ✓ logs and starts rest (3:00); +15 s extends to 3:15; Skip rest; Finish → summary (time, volume 425 lb, 1 set, 5 reps, 4-week streak, effort 1–5); Done returns to Today, which shows the day ✓ and "In progress · 5% done · Resume".
 
@@ -70,7 +70,7 @@ Checked and working: Quick add → Walk opens Log activity with now as the date 
 | D2 | P3 | "1 hard sets this week". | Fixed: plural |
 | D3 | P3 | Headline "Block 01:" with a trailing colon. | Fixed |
 | D4 | P3 | Card titles in title case: "This Week", "PR Moments", "Weekly Volume", "Strength Standards", "Body Measurements", and others. | Fixed: sentence case |
-| D5 | P3 | PR list shows names like "Front Squat / Goblet Squat". | Open: comes from the demo program's alternates |
+| D5 | P3 | PR list shows names like "Front Squat / Goblet Squat". | No change: these are "do either" slots in the shipped Upper/Lower program, not demo data. Renaming them would split existing users' history for those lifts |
 
 Checked and working: the today's logged set shows in This week (1 session, 1 set, 425 lb); block totals, adherence (13 of 20, 65%) and the PR list render.
 
@@ -95,8 +95,4 @@ Not tested: Export, Import, CSV export and Reset all data (they open share sheet
 
 ## Open
 
-- **T11** Edit prescription still edits RPE; switching the field to reps left needs a data change.
-- **T14** A swapped-in lift with no history starts at 0 lb with no prompt to set a weight.
-- **T16** Recovery insight icon uses an off-palette orange.
-- **P6** In a deload, the player's "Last time" chip offers last week's full load.
-- **D5** PR names like "Front Squat / Goblet Squat" (demo data).
+None. The P1 bodyweight check now uses the existing equipment classifier (`ExerciseLibrary.equipment(for:)`) rather than a separate keyword list.

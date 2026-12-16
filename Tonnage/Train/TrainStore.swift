@@ -43,6 +43,20 @@ final class TrainStore {
     /// When true (user started an early deload for this block+week), the Coach's Call
     /// treats this week like W5: ~60% loads, big reserve. Set by TrainView.
     var deloadOverridden = false
+    /// A weighted lift with no history (e.g. just swapped in) whose sets are all still at
+    /// 0 lb: the app has nothing to suggest, so the user needs to pick a starting weight.
+    func needsStartingWeight(_ ex: LoggedExercise) -> Bool {
+        guard !ex.isCardio, !ExerciseLibrary.isTimedHold(ex.name), !ExerciseLibrary.isBodyweight(ex.name),
+              (guidance[ex.name]?.lastSets ?? []).isEmpty else { return false }
+        let working = ex.orderedSets.filter { !$0.isWarmup && !$0.isDropSet }
+        return !working.isEmpty && working.allSatisfy { !$0.completed && $0.weight <= 0 }
+    }
+
+    /// Shown wherever a lift needs a starting weight; in a deload, aim lighter.
+    var startingWeightHint: String {
+        "New lift: set a starting weight you could lift for the top of the rep range with \(isDeloadWeek ? "4–5" : "2–3") reps left."
+    }
+
     /// A deload week, early (manual) or the block's planned W5: set cues hold, never add.
     var isDeloadWeek: Bool { deloadOverridden || (workout?.weekNumber ?? 0) >= 5 }
     /// How long you've been away, recomputed each load. Drives the returning-lifter load

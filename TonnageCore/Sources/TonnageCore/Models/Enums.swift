@@ -45,7 +45,10 @@ public enum WeekPhase: String, Codable, CaseIterable, Sendable, Identifiable {
         }
     }
 
+    /// All-caps form, used in the coach's AI prompt context (kept stable for the model).
     public var title: String { rawValue.uppercased() }
+    /// Sentence-case form for on-screen labels.
+    public var label: String { rawValue.capitalized }
 
     public var detail: String {
         switch self {

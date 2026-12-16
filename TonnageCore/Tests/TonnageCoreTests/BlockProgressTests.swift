@@ -21,7 +21,7 @@ struct BlockProgressTests {
         let p = BlockProgress.build(from: ws, exercise: "Barbell Bench Press", sessionName: "Upper A", block: 3, currentWeek: 4)
         #expect(p.weeks.map(\.weight) == [190, 195, 205, nil, 125])
         #expect(p.weightGain == 15)
-        #expect(p.chipText == "+15 LB")
+        #expect(p.chipText == "+15 lb")
         #expect(p.chipSpokenText == "up 15 pounds this block")
         #expect(p.hasHistory)
     }
@@ -51,7 +51,7 @@ struct BlockProgressTests {
     func bodyweight() {
         let ws = [workout(week: 1, "Push-up", sets: [(0, 12)]), workout(week: 2, "Push-up", sets: [(0, 15)])]
         let p = BlockProgress.build(from: ws, exercise: "Push-up", sessionName: "Upper A", block: 3, currentWeek: 2)
-        #expect(p.chipText == "+3 REPS")
+        #expect(p.chipText == "+3 reps")
         #expect(p.barFraction(p.weeks[1]) == 1)
     }
 

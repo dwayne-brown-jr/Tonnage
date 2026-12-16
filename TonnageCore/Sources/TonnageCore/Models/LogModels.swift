@@ -19,6 +19,10 @@ public final class LoggedWorkout {
     /// Snapshot of the session name at log time — survives template edits/renames.
     public var sessionName: String = ""
 
+    /// "How hard was it?" from the workout-complete screen: 1 (easy) … 5 (max). Optional so
+    /// existing records and CloudKit mirroring migrate cleanly.
+    public var effort: Int?
+
     /// Link back to the template this was based on. Nullify (not cascade): deleting
     /// a workout must never delete the program template, and vice versa.
     public var sessionTemplate: SessionTemplate?

@@ -20,7 +20,7 @@ struct ProfileFields: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.lg) {
-            field("YOUR NAME") {
+            field("Your name") {
                 TextField("First name", text: $name)
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
@@ -28,19 +28,19 @@ struct ProfileFields: View {
             }
 
             HStack(alignment: .top, spacing: DS.Spacing.md) {
-                field("AGE") {
+                field("Age") {
                     TextField("32", text: digits($age))
                         .keyboardType(.numberPad)
                         .modifier(InputStyle())
                 }
-                field("WEIGHT (LB)") {
+                field("Weight (lb)") {
                     TextField("180", text: digits($weightLb))
                         .keyboardType(.numberPad)
                         .modifier(InputStyle())
                 }
             }
 
-            field("HEIGHT") {
+            field("Height") {
                 HStack(spacing: DS.Spacing.md) {
                     TextField("5", text: feetText)
                         .keyboardType(.numberPad)
@@ -53,21 +53,21 @@ struct ProfileFields: View {
                 }
             }
 
-            field("SEX") {
+            field("Sex") {
                 chips(BiologicalSex.allCases, selected: sex, label: \.label) { sexRaw = $0.rawValue }
             }
 
-            field("GOAL") {
+            field("Goal") {
                 chips(TrainingGoal.allCases, selected: goal, label: \.label) { goalRaw = $0.rawValue }
             }
 
-            field("EXPERIENCE") {
+            field("Experience") {
                 chips(ExperienceLevel.allCases, selected: experience, label: \.label) { experienceRaw = $0.rawValue }
             }
 
             CoachingIntakeFields()
 
-            field("ANYTHING TO TRAIN AROUND?") {
+            field("Anything to train around?") {
                 TextField("Injuries, limitations, things to avoid…", text: $limitations, axis: .vertical)
                     .lineLimit(2...4)
                     .modifier(InputStyle())

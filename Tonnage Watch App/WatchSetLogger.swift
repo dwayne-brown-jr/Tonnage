@@ -27,7 +27,7 @@ struct WatchSetLogger: View {
                 // right on the logger — with the two actions that matter mid-rest.
                 if rest.isRunning { restRow }
 
-                Text("SET \(setIndex + 1) / \(exercise.sets.count)")
+                Text("Set \(setIndex + 1) / \(exercise.sets.count)")
                     .font(.system(.caption2, weight: .bold))
                     .foregroundStyle(.secondary)
 
@@ -54,7 +54,7 @@ struct WatchSetLogger: View {
                     Text("\(reps)").font(.system(.title2, weight: .bold).monospacedDigit()).frame(minWidth: 40)
                     crownButton("plus") { reps += 1 }
                 }
-                Text("REPS").font(.system(.caption2, weight: .semibold)).foregroundStyle(.secondary)
+                Text("Reps").font(.system(.caption2, weight: .semibold)).foregroundStyle(.secondary)
 
                 Button(action: logSet) {
                     Text(isLastSet ? "Log · Finish Exercise" : "Log Set")
@@ -185,8 +185,8 @@ struct RepsLeftPicker: View {
         ScrollView {
             VStack(spacing: DS.Spacing.sm) {
                 VStack(spacing: 2) {
-                    Text("REPS LEFT?")
-                        .font(.system(.headline, weight: .heavy).width(.condensed))
+                    Text("Reps left?")
+                        .font(.system(.headline, weight: .semibold))
                     if let target {
                         Text("Target \(target == 4 ? "4+" : "\(target)")")
                             .font(.system(.caption2, weight: .semibold))
@@ -204,7 +204,7 @@ struct RepsLeftPicker: View {
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .buttonStyle(.bordered)
-                        .tint(n == target ? Color.accent : .gray)
+                        .tint(n == target ? Color.accent : Color.textTertiary)
                         .accessibilityLabel(n == 4 ? "4 or more reps left" : "\(n) reps left")
                     }
                 }

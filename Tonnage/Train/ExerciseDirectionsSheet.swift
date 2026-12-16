@@ -54,7 +54,7 @@ struct ExerciseDirectionsSheet: View {
     private func header(_ d: ExerciseDirections) -> some View {
         VStack(alignment: .leading, spacing: DS.Spacing.xs) {
             HStack(spacing: DS.Spacing.xs) {
-                if isCardio { tag("CARDIO") }
+                if isCardio { tag("Cardio") }
                 Text(d.targets)
                     .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(Color.accent)
@@ -102,7 +102,6 @@ struct ExerciseDirectionsSheet: View {
                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
             Text(title)
                 .font(.system(.caption2, design: .monospaced, weight: .semibold))
-                .textCase(.uppercase).kerning(0.9)
                 .foregroundStyle(Color.textTertiary)
                 .frame(width: 78, alignment: .leading)
             Text(muscles.map(\.label).joined(separator: " · "))
@@ -163,7 +162,7 @@ struct ExerciseDirectionsSheet: View {
     private var coachNoteBlock: some View {
         HStack(alignment: .top, spacing: DS.Spacing.sm) {
             Image(systemName: "quote.opening")
-                .font(.system(size: 13, weight: .bold))
+                .font(.system(.footnote, weight: .bold))
                 .foregroundStyle(Color.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Coaching Note").dsLabel()
@@ -179,8 +178,7 @@ struct ExerciseDirectionsSheet: View {
 
     private func tag(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 9, weight: .heavy))
-            .kerning(0.8)
+            .font(.system(.caption2, weight: .semibold))
             .foregroundStyle(Color.accent)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)

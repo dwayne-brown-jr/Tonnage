@@ -82,7 +82,7 @@ struct WatchRootView: View {
     @ViewBuilder private func sessionBadge(_ logged: WorkoutPayload?) -> some View {
         if let logged {
             if logged.isFullyLogged {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.success)
             } else if logged.anyCompleted {
                 Image(systemName: "circle.bottomhalf.filled").foregroundStyle(Color.accent)
             }

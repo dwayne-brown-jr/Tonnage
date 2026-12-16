@@ -145,7 +145,7 @@ struct RecoveryView: View {
             ForEach(readiness.drivers) { driver in
                 HStack(spacing: DS.Spacing.sm) {
                     Image(systemName: icon(driver.sign))
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(.caption2, weight: .bold))
                         .foregroundStyle(driverColor(driver.sign))
                         .frame(width: 16)
                     Text(driver.label)
@@ -166,7 +166,7 @@ struct RecoveryView: View {
     }
 
     /// A diverging bar centered on baseline: grows right (green) for a positive
-    /// contribution, left (orange) for a negative one — Oura-style "how much it helped/hurt."
+    /// contribution, left (amber) for a negative one — Oura-style "how much it helped/hurt."
     private func contributionBar(_ d: Readiness.Driver) -> some View {
         GeometryReader { geo in
             let half = geo.size.width / 2
@@ -190,7 +190,7 @@ struct RecoveryView: View {
             ForEach(insights) { insight in
                 HStack(alignment: .top, spacing: DS.Spacing.md) {
                     Image(systemName: insight.systemImage)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(.title3, weight: .semibold))
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(insightColor(insight.severity))
                         .frame(width: 24)
@@ -241,7 +241,7 @@ struct RecoveryView: View {
         switch s {
         case .positive: Color.success
         case .info:     Color.accent
-        case .caution:  Color.accent
+        case .caution:  Color.warning
         }
     }
 
@@ -315,7 +315,7 @@ struct RecoveryView: View {
                     let total = max(s.total, 0.0001)
                     HStack(spacing: 0) {
                         Rectangle().fill(Color.accent).frame(width: w * CGFloat(s.deep / total))
-                        Rectangle().fill(Color.success).frame(width: w * CGFloat(s.rem / total))
+                        Rectangle().fill(Color.info).frame(width: w * CGFloat(s.rem / total))
                         Rectangle().fill(Color.textSecondary).frame(width: w * CGFloat(s.core / total))
                     }
                 }
@@ -326,13 +326,13 @@ struct RecoveryView: View {
                 if typeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: DS.Spacing.sm) {
                         stageLegend("Deep", s.deep, Color.accent)
-                        stageLegend("REM", s.rem, Color.success)
+                        stageLegend("REM", s.rem, Color.info)
                         stageLegend("Core", s.core, Color.textSecondary)
                     }
                 } else {
                     HStack(spacing: DS.Spacing.sm) {
                         stageLegend("Deep", s.deep, Color.accent)
-                        stageLegend("REM", s.rem, Color.success)
+                        stageLegend("REM", s.rem, Color.info)
                         stageLegend("Core", s.core, Color.textSecondary)
                     }
                 }
@@ -467,7 +467,7 @@ struct RecoveryView: View {
     private var bandColor: Color {
         switch readiness.band {
         case .primed, .ready: Color.success
-        case .compromised:    Color.accent
+        case .compromised:    Color.warning
         case .drained:        Color.danger
         case .unknown:        Color.textTertiary
         }
@@ -476,7 +476,7 @@ struct RecoveryView: View {
         switch s { case .positive: "arrow.up"; case .negative: "arrow.down"; case .neutral: "minus" }
     }
     private func driverColor(_ s: Readiness.Driver.Sign) -> Color {
-        switch s { case .positive: Color.success; case .negative: Color.accent; case .neutral: Color.textTertiary }
+        switch s { case .positive: Color.success; case .negative: Color.warning; case .neutral: Color.textTertiary }
     }
     private func signWord(_ s: Readiness.Driver.Sign) -> String {
         switch s { case .positive: "helping recovery"; case .negative: "hurting recovery"; case .neutral: "neutral" }

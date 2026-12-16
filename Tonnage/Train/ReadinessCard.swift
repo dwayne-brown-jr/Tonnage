@@ -1,7 +1,7 @@
 import SwiftUI
 import TonnageCore
 
-/// The day's training-readiness glance at the top of TRAIN — score ring, band, and a
+/// The day's training-readiness glance at the top of TRAIN — score, level bar, band, and a
 /// one-line note. Tap (handled by the parent) opens the full Recovery screen. A
 /// chevron signals it drills in.
 struct ReadinessCard: View {
@@ -15,35 +15,31 @@ struct ReadinessCard: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: DS.Spacing.md) {
-            ZStack {
-                Circle().stroke(bandColor.opacity(0.25), lineWidth: 4)
-                Circle()
-                    .trim(from: 0, to: CGFloat(readiness.score ?? 0) / 100)
-                    .stroke(bandColor, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Text(readiness.score.map(String.init) ?? "—")
-                    .font(DSFont.number)
-                    .foregroundStyle(Color.textPrimary)
-            }
-            .frame(width: 52, height: 52)
+            // A number and a bar, not a ring: the score reads as a level you can compare
+            // day to day.
+            Text(readiness.score.map(String.init) ?? "—")
+                .font(.system(.largeTitle, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(Color.textPrimary)
+                .contentTransition(.numericText())
+                .frame(minWidth: 56, alignment: .leading)
 
             VStack(alignment: .leading, spacing: 2) {
                 // Both labels shrink rather than hyphenate ("READI-NESS") when Dynamic Type
                 // grows past the width this row has to give.
                 HStack(spacing: DS.Spacing.xs) {
-                    Text("READINESS").dsLabel()
+                    Text("Readiness").dsLabel()
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text(readiness.headline)
-                        .font(.system(.caption, weight: .heavy).width(.condensed))
+                        .font(.system(.caption, weight: .semibold))
                         .foregroundStyle(bandColor)
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)
                     if readiness.source == .oura {
                         // Oura's own score — say so, so it's never mistaken for Tonnage's.
-                        Text("OURA")
-                            .font(.system(.caption2, weight: .heavy).width(.condensed))
-                            .kerning(0.4)
+                        Text("Oura")
+                            .font(.system(.caption2, weight: .semibold))
                             .foregroundStyle(Color.textSecondary)
                             .padding(.horizontal, 5).padding(.vertical, 1)
                             .overlay(Capsule().strokeBorder(Color.textTertiary, lineWidth: DS.Stroke.hairline))
@@ -55,12 +51,22 @@ struct ReadinessCard: View {
                     .font(DSFont.callout)
                     .foregroundStyle(Color.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.10))
+                        Capsule().fill(bandColor)
+                            .frame(width: geo.size.width * CGFloat(readiness.score ?? 0) / 100)
+                    }
+                }
+                .frame(height: 5)
+                .padding(.top, 6)
+                .animation(DS.spring, value: readiness.score)
             }
 
             Spacer(minLength: 0)
 
             Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .bold))
+                .font(.system(.footnote, weight: .bold))
                 .foregroundStyle(Color.textTertiary)
         }
         .padding(DS.Spacing.lg)
@@ -88,7 +94,7 @@ struct ReadinessCard: View {
             Haptics.selection()
         } label: {
             Image(systemName: "info.circle")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(.caption, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
                 .padding(4)
                 .contentShape(Rectangle())
@@ -105,7 +111,7 @@ struct ReadinessCard: View {
     private var bandColor: Color {
         switch readiness.band {
         case .primed, .ready: Color.success
-        case .compromised:    Color.accent
+        case .compromised:    Color.warning
         case .drained:        Color.danger
         case .unknown:        Color.textTertiary
         }
@@ -129,7 +135,7 @@ private struct ReadinessInfoPopover: View {
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
                 band(Color.success, "80–100", "Primed", "Chase your top sets.")
                 band(Color.success, "65–79",  "Ready", "Progress as planned.")
-                band(Color.accent,  "45–64",  "Under-recovered", "Hold loads — maybe cut a set.")
+                band(Color.warning, "45–64",  "Under-recovered", "Hold loads — maybe cut a set.")
                 band(Color.danger,  "0–44",   "Drained", "Active rest or go lighter.")
             }
         }

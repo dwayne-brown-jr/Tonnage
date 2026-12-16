@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Core layout + motion tokens.
 ///
-/// Tonnage's tone is brutalist gym-poster: tight, deliberate radii and generous
-/// padding. Every view pulls from here — no inline magic numbers.
+/// Tonnage's tone is a modern dark fitness app: soft rounded cards on near-black,
+/// pill-shaped primary actions, even spacing. Every view pulls from here — no inline magic numbers.
 public enum DS {
 
     /// 4pt base spacing scale.
@@ -19,12 +19,12 @@ public enum DS {
         public static let screen: CGFloat = 16
     }
 
-    /// Corner-radius family. Brutalist tone favors small/sharp corners.
+    /// Corner-radius family. Soft, generous corners: 10 for controls, 18 for cards, 24 for hero panels.
     public enum Radius {
         public static let none: CGFloat = 0
-        public static let sm: CGFloat = 4
-        public static let md: CGFloat = 8
-        public static let lg: CGFloat = 12
+        public static let sm: CGFloat = 10
+        public static let md: CGFloat = 18
+        public static let lg: CGFloat = 24
         public static let full: CGFloat = 999
     }
 

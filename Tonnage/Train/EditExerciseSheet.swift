@@ -168,7 +168,7 @@ struct EditExerciseSheet: View {
             HStack(alignment: .center, spacing: DS.Spacing.sm) {
                 comparisonSide("Now", title: original, targets: current)
                 Image(systemName: "arrow.right")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(.caption, weight: .bold))
                     .foregroundStyle(picked == nil ? Color.textTertiary : Color.accent)
                 if let picked {
                     comparisonSide("Swap", title: name, targets: picked)
@@ -210,14 +210,14 @@ struct EditExerciseSheet: View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
             if !aiSwaps.isEmpty {
                 Label("Coach suggests", systemImage: "sparkles")
-                    .font(.system(.caption2, weight: .bold)).textCase(.uppercase).kerning(0.6)
+                    .font(.system(.caption2, weight: .bold))
                     .foregroundStyle(Color.accent)
                 chipGrid(aiSwaps)
             }
             Button { Task { await askCoach() } } label: {
                 HStack(spacing: DS.Spacing.sm) {
                     if aiLoading { ProgressView().tint(Color.accent) }
-                    else { Image(systemName: "sparkles").font(.system(size: 13, weight: .bold)) }
+                    else { Image(systemName: "sparkles").font(.system(.footnote, weight: .bold)) }
                     Text(aiLoading ? "Asking Coach…"
                          : (aiSwaps.isEmpty ? "Ask Coach for alternatives" : "Ask Coach again"))
                         .font(.system(.subheadline, weight: .semibold))

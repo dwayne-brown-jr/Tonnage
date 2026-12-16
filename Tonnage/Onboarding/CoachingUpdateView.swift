@@ -36,7 +36,7 @@ struct CoachingUpdateView: View {
                 RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
                     .fill(Color.accent.opacity(0.14))
                 Image(systemName: "brain.head.profile")
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(.largeTitle, weight: .bold))
                     .foregroundStyle(Color.accent)
             }
             .frame(width: 64, height: 64)

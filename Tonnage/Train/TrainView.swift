@@ -8,9 +8,11 @@ import TonnageCore
 struct TrainView: View {
     @Environment(\.modelContext) private var context
     @Environment(HealthKitManager.self) private var health
+    @Environment(RestTimer.self) private var restTimer
     @Environment(\.openURL) private var openURL
     @Query(sort: \Program.createdAt) private var programs: [Program]
     @Query private var allWorkouts: [LoggedWorkout]   // for the days-since-rest training streak
+    @Query(sort: \Activity.date, order: .reverse) private var activities: [Activity]   // for the day sheet
 
     @AppStorage("currentBlock") private var currentBlock = 1
     // Shared with COACH so it can answer about the exact session/day on screen.
@@ -48,6 +50,9 @@ struct TrainView: View {
     /// asks once per return rather than nagging every launch. Reset by a longer gap.
     @AppStorage("train.layoffAcknowledgedDays") private var layoffAcknowledgedDays = 0
     @State private var shareItem: ShareImageItem?
+    /// The full-screen workout player; `summary` opens it straight on the finish screen.
+    @State private var player: PlayerRoute?
+    @State private var detailDay: DayRef?
 
     private var program: Program? { programs.first }
     private var sessions: [SessionTemplate] { program?.orderedSessions ?? [] }
@@ -149,6 +154,16 @@ struct TrainView: View {
             PlanBlockSheet(currentBlockNumber: currentBlock, mode: .replanCurrent) { reload() }
         }
         .sheet(item: $shareItem) { ShareSheet(items: [$0.activityItem]) }
+        .sheet(item: $detailDay) { ref in
+            DayDetailSheet(day: ref.date, workouts: allWorkouts, activities: activities)
+        }
+        .fullScreenCover(item: $player) { route in
+            WorkoutPlayerView(store: store,
+                              weekLabel: "Week \(week) of 5",
+                              startAtSummary: route == .summary)
+                .environment(restTimer)   // covers don't reliably inherit @Observable env
+                .environment(health)
+        }
         .confirmationDialog("Start Block \(String(format: "%02d", currentBlock + 1))?",
                             isPresented: $confirmNewBlock, titleVisibility: .visible) {
             Button("Start Empty Block", role: .destructive) { startNewBlock() }
@@ -203,6 +218,22 @@ struct TrainView: View {
             if let layoff = store.layoff, layoff.isSignificant, !layoffAcknowledged {
                 welcomeBackCard(layoff)
             }
+            if dayType == .lift, let workout = store.workout, let session {
+                SessionHeroCard(sessionName: session.name,
+                                focus: session.subtitle,
+                                weekLabel: "Week \(week) of 5",
+                                exerciseCount: workout.orderedExercises.count,
+                                doneSets: workout.orderedExercises.reduce(0) { $0 + $1.orderedSets.filter(\.completed).count },
+                                totalSets: workout.orderedExercises.reduce(0) { $0 + $1.orderedSets.count }) {
+                    let sets = workout.orderedExercises.flatMap(\.orderedSets)
+                    player = (!sets.isEmpty && sets.allSatisfy(\.completed)) ? .summary : .play
+                }
+            }
+            if dayType == .lift, planItems.count > 0 {
+                PlanList(items: planItems) { i in
+                    withAnimation(DS.snappySpring) { sessionIndex = i }
+                }
+            }
             // Always shown — even with no data it reads as a "Connect Apple Health"
             // prompt and keeps the Recovery screen discoverable.
             ReadinessCard(readiness: readiness,
@@ -247,6 +278,20 @@ struct TrainView: View {
             // Surface the headline AI feature when the block is wrapping up, so it isn't
             // hidden behind the block dropdown.
             if dayType == .lift && week >= 5 { planNextBlockButton }
+            RecentSessionsList(workouts: allWorkouts) { detailDay = DayRef(date: $0) }
+        }
+    }
+
+    /// The week's other sessions for "Next in your plan" (the one on screen is the hero).
+    private var planItems: [PlanList.Item] {
+        sessions.enumerated().compactMap { i, s in
+            guard i != sessionIndex else { return nil }
+            let done = allWorkouts.contains {
+                $0.blockNumber == selectedBlock && $0.weekNumber == week && $0.dayType == .lift
+                    && $0.sessionName == s.name && $0.completedSetCount > 0
+            }
+            return PlanList.Item(id: i, name: s.name, focus: s.subtitle,
+                                 exerciseCount: s.orderedExercises.count, done: done)
         }
     }
 
@@ -264,9 +309,9 @@ struct TrainView: View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             HStack(spacing: DS.Spacing.sm) {
                 Image(systemName: "hand.wave.fill")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.system(.callout, weight: .bold))
                     .foregroundStyle(Color.accent)
-                Text("WELCOME BACK").dsLabel()
+                Text("Welcome back").dsLabel()
                 Spacer(minLength: 0)
             }
 
@@ -327,10 +372,10 @@ struct TrainView: View {
     private var deloadBanner: some View {
         HStack(spacing: DS.Spacing.sm) {
             Image(systemName: "arrow.down.circle.fill")
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(.callout, weight: .bold))
                 .foregroundStyle(Color.accent)
             VStack(alignment: .leading, spacing: 1) {
-                Text("EARLY DELOAD").dsLabel()
+                Text("Early deload").dsLabel()
                 Text("This week runs at ~60% loads with 4–5 in reserve. Recover hard.")
                     .font(.system(.caption))
                     .foregroundStyle(Color.textSecondary)
@@ -356,7 +401,7 @@ struct TrainView: View {
     private func workoutDateRow(_ workout: LoggedWorkout) -> some View {
         HStack(spacing: DS.Spacing.sm) {
             Image(systemName: "calendar")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(.footnote, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
             Text("Workout Date").dsLabel()
             Spacer()
@@ -406,19 +451,9 @@ struct TrainView: View {
 
     private var largeHeader: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
-            HStack(alignment: .firstTextBaseline) {
-                // The home screen carries the app's name, at the same size as every tab title.
-                Text("TONNAGE")
-                    .font(DSFont.screenTitle)
-                    .foregroundStyle(Color.textPrimary)
-                Spacer()
-                blockMenu
-            }
+            TodayGreeting { blockMenu }
+            WeekDayStrip(workouts: allWorkouts)
             WeekSelector(week: $week)
-            // A rest day isn't a session, so hide the Upper/Lower picker in rest mode.
-            if !sessions.isEmpty && dayType == .lift {
-                SessionSelector(sessions: sessions, index: $sessionIndex)
-            }
             DayTypeToggle(dayType: $dayType)
         }
         .padding(.top, DS.Spacing.sm)
@@ -426,13 +461,13 @@ struct TrainView: View {
 
     private var contextLine: String {
         let s = session?.name ?? ""
-        return "BLOCK \(String(format: "%02d", selectedBlock)) · W\(week)" + (s.isEmpty ? "" : " · \(s)")
+        return "Block \(String(format: "%02d", selectedBlock)) · W\(week)" + (s.isEmpty ? "" : " · \(s)")
     }
 
     private var compactBar: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("TONNAGE")
-                .font(.system(.headline, weight: .heavy).width(.condensed))
+            Text("Tonnage")
+                .font(.system(.headline, weight: .semibold))
                 .foregroundStyle(Color.textPrimary)
             Spacer()
             Text(contextLine)
@@ -483,11 +518,11 @@ struct TrainView: View {
             }
         } label: {
             HStack(spacing: 3) {
-                Text("BLOCK \(String(format: "%02d", selectedBlock))")
+                Text("Block \(String(format: "%02d", selectedBlock))")
                     .font(.system(.caption, weight: .bold))
                     .foregroundStyle(Color.accent)
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.system(.caption2, weight: .bold))
                     .foregroundStyle(Color.textTertiary)
             }
         }
@@ -631,11 +666,17 @@ struct TrainView: View {
     }
 }
 
+/// How the workout player opens.
+private enum PlayerRoute: String, Identifiable {
+    case play, summary
+    var id: String { rawValue }
+}
+
 // MARK: - PR toast
 
 /// In-the-moment lifetime-PR celebration — slides in from the top when a logged set
 /// beats the exercise's best e1RM, auto-dismisses, tap to dismiss early.
-private struct PRToast: View {
+struct PRToast: View {
     let pr: PRCelebration
     let onDismiss: () -> Void
 
@@ -643,13 +684,12 @@ private struct PRToast: View {
         Button(action: onDismiss) {
             HStack(spacing: DS.Spacing.sm) {
                 Image(systemName: "trophy.fill")
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.system(.title2, weight: .bold))
                     .foregroundStyle(Color.onAccent)
                     .symbolEffect(.bounce, options: .nonRepeating)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("LIFETIME PR")
-                        .font(.system(size: 10, weight: .heavy))
-                        .kerning(1.2)
+                    Text("Lifetime PR")
+                        .font(.system(.caption2, weight: .semibold))
                         .foregroundStyle(Color.onAccent.opacity(0.85))
                     Text("\(pr.exerciseName) — \(CoachEngine.fmt(pr.weight)) × \(pr.reps)")
                         .font(.system(.subheadline, weight: .bold))
@@ -663,7 +703,6 @@ private struct PRToast: View {
             }
             .padding(DS.Spacing.md)
             .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .shadow(color: Color.accent.opacity(0.45), radius: 14, y: 4)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -702,8 +741,8 @@ private struct RestDayView: View {
                 // already names the real day, so the body should agree.
                 Text(dayType == .activeRest
                      ? (isToday
-                        ? "Easy conditioning today — log walks or stairs in MOVE. It counts toward fatigue, not load."
-                        : "Easy conditioning — log walks or stairs in MOVE. It counts toward fatigue, not load.")
+                        ? "Easy conditioning today — log walks or stairs in Move. It counts toward fatigue, not load."
+                        : "Easy conditioning — log walks or stairs in Move. It counts toward fatigue, not load.")
                      : "Recovery is training. Eat, sleep, hydrate — let the work catch up.")
                     .font(DSFont.callout)
                     .foregroundStyle(Color.textSecondary)

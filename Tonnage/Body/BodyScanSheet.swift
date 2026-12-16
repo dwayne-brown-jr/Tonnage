@@ -100,7 +100,7 @@ struct BodyScanSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DS.Spacing.lg) {
                     HStack(spacing: DS.Spacing.sm) {
-                        Text("CONFIDENCE").dsLabel()
+                        Text("Confidence").dsLabel()
                         Text(confidence.capitalized)
                             .font(.system(.caption, weight: .bold)).foregroundStyle(confidenceColor)
                             .padding(.horizontal, DS.Spacing.sm).padding(.vertical, 3)
@@ -160,7 +160,7 @@ struct BodyScanSheet: View {
     private func errorView(_ message: String) -> some View {
         VStack(spacing: DS.Spacing.lg) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 36, weight: .semibold)).symbolRenderingMode(.hierarchical)
+                .font(.system(.largeTitle, weight: .semibold)).symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.danger)
             Text(message).font(DSFont.callout).foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center).padding(.horizontal, DS.Spacing.xl)
@@ -180,7 +180,7 @@ struct BodyScanSheet: View {
     private var confidenceColor: Color {
         switch confidence.lowercased() {
         case "high":   return Color.success
-        case "medium": return Color.accent
+        case "medium": return Color.warning
         default:       return Color.textTertiary
         }
     }

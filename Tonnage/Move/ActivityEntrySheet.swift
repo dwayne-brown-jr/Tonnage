@@ -77,7 +77,7 @@ struct ActivityEntrySheet: View {
     private var headerIcon: some View {
         HStack(spacing: DS.Spacing.md) {
             Image(systemName: kind.systemImage)
-                .font(.system(size: 28, weight: .semibold))
+                .font(.system(.title, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.accent)
             Text(kind == .custom ? "Custom Activity" : kind.label)

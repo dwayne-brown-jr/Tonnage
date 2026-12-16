@@ -19,14 +19,14 @@ struct PlanRevealView: View {
                 ZStack {
                     Circle().fill(Color.accent.opacity(0.15))
                     Image(systemName: "checkmark.seal.fill")
-                        .font(.system(size: 34, weight: .bold))
+                        .font(.system(.largeTitle, weight: .bold))
                         .foregroundStyle(Color.accent)
                 }
                 .frame(width: 72, height: 72)
 
                 Text("Plan ready").dsLabel()
                 Text(headline)
-                    .font(.system(size: 34, weight: .heavy).width(.condensed))
+                    .font(.system(.largeTitle, weight: .semibold))
                     .foregroundStyle(Color.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, DS.Spacing.sm)
@@ -69,7 +69,7 @@ struct PlanRevealView: View {
     private func revealRow(_ icon: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: DS.Spacing.md) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(.callout, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.accent)
                 .frame(width: 24)

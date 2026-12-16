@@ -59,7 +59,7 @@ struct MoveView: View {
         .tint(.accent)
     }
 
-    private var header: some View { TonnageHeader("MOVE") }
+    private var header: some View { TonnageHeader("Move") }
 
     private var quickAdd: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
@@ -72,7 +72,7 @@ struct MoveView: View {
                     } label: {
                         VStack(spacing: DS.Spacing.sm) {
                             Image(systemName: kind.systemImage)
-                                .font(.system(size: 22, weight: .semibold))
+                                .font(.system(.title2, weight: .semibold))
                                 .symbolRenderingMode(.hierarchical)
                                 .foregroundStyle(Color.textSecondary)
                                 .frame(height: 26)
@@ -110,7 +110,7 @@ struct MoveView: View {
                         ProgressView().controlSize(.small).tint(Color.textSecondary)
                     } else {
                         Image(systemName: "arrow.down.heart")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(.callout, weight: .semibold))
                             .foregroundStyle(Color.accent)
                     }
                     Text("Import from Apple Health")
@@ -134,7 +134,7 @@ struct MoveView: View {
                 // indistinguishable from nothing having happened.
                 HStack(alignment: .firstTextBaseline, spacing: DS.Spacing.xs) {
                     Image(systemName: importBlocked ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(.caption, weight: .bold))
                         .foregroundStyle(importBlocked ? Color.danger : Color.success)
                     Text(importMessage)
                         .font(.system(.caption, weight: .semibold))
@@ -145,7 +145,7 @@ struct MoveView: View {
                 .padding(.top, 2)
                 .transition(.opacity)
             } else {
-                Text("Pulls cardio (walks, runs, rides, stairs) from Apple Fitness and other apps. Strength workouts stay in TRAIN.")
+                Text("Pulls cardio (walks, runs, rides, stairs) from Apple Fitness and other apps. Strength workouts stay in Train.")
                     .font(.system(.caption2))
                     .foregroundStyle(Color.textTertiary)
             }
@@ -234,7 +234,7 @@ private struct ActivityRow: View {
     var body: some View {
         HStack(spacing: DS.Spacing.md) {
             Image(systemName: activity.kind.systemImage)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(.title3, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.textSecondary)
                 .frame(width: 32)
@@ -250,13 +250,16 @@ private struct ActivityRow: View {
             Text(metricsSummary)
                 .font(DSFont.numberSm)
                 .foregroundStyle(Color.textSecondary)
-                .multilineTextAlignment(.trailing)
+                .lineLimit(1)
+                .layoutPriority(1)
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .bold))
+                .font(.system(.caption, weight: .bold))
                 .foregroundStyle(Color.textTertiary)
         }
         .padding(DS.Spacing.md)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
+            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private var metricsSummary: String {

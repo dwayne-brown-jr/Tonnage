@@ -41,8 +41,6 @@ struct TimeStepperField: View {
                 }
                 Text("time")
                     .font(.system(.caption2, weight: .semibold))
-                    .textCase(.uppercase)
-                    .kerning(0.5)
                     .foregroundStyle(Color.textSecondary)
             }
             .frame(minWidth: 56)
@@ -69,7 +67,7 @@ struct TimeStepperField: View {
     private func stepButton(systemName: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 13, weight: .bold))
+                .font(.system(.footnote, weight: .bold))
                 .foregroundStyle(Color.textSecondary)
                 .frame(width: 34, height: 44)
                 .contentShape(Rectangle())

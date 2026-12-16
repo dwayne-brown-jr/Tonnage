@@ -14,7 +14,7 @@ struct InfoPopoverButton: View {
             Haptics.selection()
         } label: {
             Image(systemName: "info.circle")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(.caption, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
                 .padding(4)
                 .contentShape(Rectangle())

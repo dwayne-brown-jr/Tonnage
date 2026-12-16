@@ -12,11 +12,14 @@ public extension LoggedWorkout {
     func sessionInterval(now: Date = .now, fallbackMinutes: Double = 45,
                          calendar: Calendar = .current) -> DateInterval {
         let start = date
+        // `>=`: logging the first set re-anchors `date` to that set's own time, so a
+        // one-set session's only timestamp equals the start; with `>` it was dropped and
+        // the session read as still running.
         // Set times more than 12 h out belong to a session logged after the fact (a
         // backdated workout filled in today), not to how long it ran.
         let latest = start.addingTimeInterval(maxSessionHours * 3600)
         let lastSet = (exercises ?? []).flatMap { $0.sets ?? [] }
-            .filter { $0.completed && $0.timestamp > start && $0.timestamp <= latest }
+            .filter { $0.completed && $0.timestamp >= start && $0.timestamp <= latest }
             .map(\.timestamp)
             .max()
         if let lastSet {

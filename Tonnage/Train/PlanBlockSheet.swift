@@ -146,7 +146,7 @@ struct PlanBlockSheet: View {
     private func errorView(_ message: String) -> some View {
         VStack(spacing: DS.Spacing.lg) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 36, weight: .semibold))
+                .font(.system(.largeTitle, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.danger)
             Text(message)
@@ -185,9 +185,8 @@ struct PlanBlockSheet: View {
 
     private func intro(_ plan: BlockPlan) -> some View {
         VStack(alignment: .leading, spacing: DS.Spacing.xs) {
-            Text(plan.theme.uppercased())
-                .font(.system(.caption, weight: .heavy).width(.condensed))
-                .kerning(0.6)
+            Text(plan.theme)
+                .font(.system(.caption, weight: .semibold))
                 .foregroundStyle(Color.accent)
             Text(plan.summary)
                 .font(DSFont.callout)
@@ -206,8 +205,7 @@ struct PlanBlockSheet: View {
         VStack(alignment: .leading, spacing: DS.Spacing.xs) {
             Label("Adjusted \(fixes.count) thing\(fixes.count == 1 ? "" : "s") in Coach's draft",
                   systemImage: "wrench.adjustable.fill")
-                .font(.system(.caption, weight: .heavy).width(.condensed))
-                .kerning(0.4)
+                .font(.system(.caption, weight: .semibold))
                 .foregroundStyle(Color.accent)
             ForEach(Array(fixes.prefix(6).enumerated()), id: \.offset) { _, fix in
                 Text("– \(fix)")
@@ -232,8 +230,8 @@ struct PlanBlockSheet: View {
             HStack(alignment: .firstTextBaseline, spacing: DS.Spacing.xs) {
                 Text(session.name).font(DSFont.numberSm).foregroundStyle(Color.textPrimary)
                 Text("·").font(.system(.caption2)).foregroundStyle(Color.textTertiary)
-                Text(session.subtitle.uppercased())
-                    .font(.system(.caption2, weight: .bold)).kerning(0.6)
+                Text(session.subtitle)
+                    .font(.system(.caption2, weight: .bold))
                     .foregroundStyle(Color.textTertiary)
                 Spacer()
             }
@@ -289,17 +287,17 @@ struct PlanBlockSheet: View {
         switch change {
         case .kept:
             Image(systemName: "equal.circle.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(.callout, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.textTertiary)
         case .swapped:
             Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(.callout, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.accent)
         case .new:
             Image(systemName: "plus.circle.fill")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(.callout, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.success)
         }

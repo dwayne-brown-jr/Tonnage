@@ -61,7 +61,7 @@ struct DayDetailSheet: View {
     private var emptyState: some View {
         VStack(spacing: DS.Spacing.sm) {
             Image(systemName: "calendar")
-                .font(.system(size: 34, weight: .semibold))
+                .font(.system(.largeTitle, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
             Text("Nothing Logged").font(DSFont.title).foregroundStyle(Color.textPrimary)
             Text("No lift, rest day, or cardio recorded for this day.")
@@ -94,7 +94,7 @@ struct DayDetailSheet: View {
                          : (workout.dayType == .activeRest ? "Active Recovery" : "Full Rest"))
                         .font(DSFont.title).foregroundStyle(Color.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("BLOCK \(String(format: "%02d", workout.blockNumber)) · WEEK \(workout.weekNumber)")
+                    Text("Block \(String(format: "%02d", workout.blockNumber)) · Week \(workout.weekNumber)")
                         .dsLabel()
                 }
                 Spacer(minLength: DS.Spacing.sm)
@@ -104,7 +104,7 @@ struct DayDetailSheet: View {
                     }
                 } label: {
                     Image(systemName: "ellipsis")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.system(.subheadline, weight: .bold))
                         .foregroundStyle(Color.textSecondary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -174,7 +174,7 @@ struct DayDetailSheet: View {
     private func activityCard(_ activity: Activity) -> some View {
         HStack(spacing: DS.Spacing.md) {
             Image(systemName: activity.kind.systemImage)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(.title3, weight: .semibold))
                 .foregroundStyle(Color.accent)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {

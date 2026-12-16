@@ -71,13 +71,13 @@ struct WatchSessionView: View {
         HStack {
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(workout.heartRate > 0 ? "\(Int(workout.heartRate))" : "—")")
-                    .font(.title3.monospacedDigit()).foregroundStyle(.red)
+                    .font(.title3.monospacedDigit()).foregroundStyle(Color.danger)
                 Label("BPM", systemImage: "heart.fill").font(.system(size: 9)).foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 0) {
                 Text("\(Int(model.totalVolume))").font(.title3.monospacedDigit()).foregroundStyle(Color.accent)
-                Text("\(model.completedSets) SETS · LB").font(.system(size: 9)).foregroundStyle(.secondary)
+                Text("\(model.completedSets) sets · lb").font(.system(size: 9)).foregroundStyle(.secondary)
             }
         }
     }

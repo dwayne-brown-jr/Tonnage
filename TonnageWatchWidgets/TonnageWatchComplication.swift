@@ -75,8 +75,8 @@ struct WatchComplicationView: View {
                     .font(.title3)
                     .widgetAccentable()
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("TONNAGE")
-                        .font(.system(size: 11, weight: .heavy))
+                    Text("Tonnage")
+                        .font(.system(size: 11, weight: .semibold))
                         .widgetAccentable()
                     Text("Block \(blockStr) · Week \(snapshot.week)")
                         .font(.system(size: 13, weight: .semibold))

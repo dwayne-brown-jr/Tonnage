@@ -8,6 +8,8 @@ import TonnageCore
 /// Replaces the old row of chunky filled buttons so it reads as "where in the block."
 struct WeekSelector: View {
     @Binding var week: Int
+    /// An early deload replaces the week's phase (e.g. "Peak") with "Deload".
+    var deloaded: Bool = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -31,14 +33,16 @@ struct WeekSelector: View {
             }
             .frame(height: 22)
 
-            let phase = WeekPhase.forWeek(week)
+            let base = WeekPhase.forWeek(week)
+            let phaseLabel = deloaded ? "Early deload" : base.label
+            let phaseDetail = deloaded ? "~60% loads, 4–5 reps in reserve" : base.detail
             // At the largest text sizes the phase detail drops to its own wrapping line.
             let layout = typeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
                 : AnyLayout(HStackLayout(spacing: DS.Spacing.xs))
             layout {
                 if typeSize.isAccessibilitySize {
-                    Text("Week \(week) · \(phase.label)")
+                    Text("Week \(week) · \(phaseLabel)")
                         .font(.system(.caption, weight: .semibold))
                         .foregroundStyle(Color.accent)
                 } else {
@@ -46,11 +50,11 @@ struct WeekSelector: View {
                     .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(Color.accent)
                 Text("·").font(.system(.caption2)).foregroundStyle(Color.textTertiary)
-                Text(phase.label)
+                Text(phaseLabel)
                     .font(.system(.caption, weight: .bold))
                     .foregroundStyle(Color.textSecondary)
                 }
-                Text(phase.detail)
+                Text(phaseDetail)
                     .font(.system(.caption2))
                     .foregroundStyle(Color.textTertiary)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
@@ -163,11 +167,7 @@ struct SessionStatsBar: View {
         .padding(.vertical, DS.Spacing.md)
         .padding(.horizontal, DS.Spacing.lg)
         .frame(maxWidth: .infinity)
-        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline)
-        )
+        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
     }
 
     private var formattedVolume: String {

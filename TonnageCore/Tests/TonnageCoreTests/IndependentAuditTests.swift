@@ -167,6 +167,16 @@ struct AuditVerifiedCorrectTests {
         #expect(CoachEngine.nextSetCue(loggedRPE: 6, targetRPE: 8, isCompound: true).weightDeltaLb == 5)
         #expect(CoachEngine.nextSetCue(loggedRPE: 5, targetRPE: 8, isCompound: true, holdProgression: true).weightDeltaLb == 0)
     }
+
+    @Test("A deload week never cues more load, however easy the set felt")
+    func deloadHoldsSetCue() {
+        let cue = CoachEngine.nextSetCue(loggedRPE: 5, targetRPE: 8, isCompound: true, isDeload: true)
+        #expect(cue.weightDeltaLb == 0)
+        #expect(cue.direction == .hold)
+        #expect(cue.label.hasPrefix("Deload"))
+        // A heavy set in a deload can still come down.
+        #expect(CoachEngine.nextSetCue(loggedRPE: 10, targetRPE: 6, isCompound: true, isDeload: true).weightDeltaLb < 0)
+    }
 }
 
 // MARK: - Bugs to fix (fail until fixed)

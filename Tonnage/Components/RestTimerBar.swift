@@ -10,7 +10,7 @@ struct RestTimerBar: View {
         HStack(spacing: DS.Spacing.sm) {
             ring
             VStack(alignment: .leading, spacing: 2) {
-                Text(timer.phase == .done ? "Rest Complete" : "Resting").dsLabel()
+                Text(timer.phase == .done ? "Rest complete" : "Resting").dsLabel()
                 // Wraps to a second line rather than truncating — the exercise name is
                 // the point of this label.
                 Text(displayLabel)
@@ -29,10 +29,8 @@ struct RestTimerBar: View {
         // Opaque top step, not a material: the bar floats over cards, and a blur at card
         // brightness let the content scrolling beneath read through at the same level.
         .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-                .strokeBorder(Color.accent.opacity(0.45), lineWidth: 1)
-        )
+        // Lifted off the cards it floats over by shadow, not a lime outline.
+        .shadow(color: .black.opacity(0.5), radius: 16, y: 6)
         .padding(.horizontal, DS.Spacing.md)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }

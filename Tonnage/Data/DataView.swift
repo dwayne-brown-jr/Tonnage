@@ -7,7 +7,7 @@ import TonnageCore
 /// Which curve the progression chart plots: the raw heaviest set, or its estimated 1RM
 /// (which normalizes across rep ranges, so it's the truer strength trend).
 private enum ProgressionMetric: String, CaseIterable {
-    case topSet = "Top Set"
+    case topSet = "Top set"
     case e1RM = "e1RM"
 }
 
@@ -86,7 +86,7 @@ struct DataView: View {
                             bodyweightCard
                         } else {
                             EmptyStateView(systemImage: "chart.line.uptrend.xyaxis",
-                                           title: "No Data Yet",
+                                           title: "No data yet",
                                            message: "Log a few sets in Train and your progression shows up here.")
                                 .frame(minHeight: 360)
                         }
@@ -156,7 +156,6 @@ struct DataView: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous).strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private func dayCell(_ day: Date) -> some View {
@@ -260,7 +259,7 @@ struct DataView: View {
 
     // MARK: Header
 
-    private var header: some View { TonnageHeader("Data") { shareMenu } }
+    private var header: some View { TonnageHeader("Progress") { shareMenu } }
 
     // MARK: Summary
 
@@ -270,7 +269,7 @@ struct DataView: View {
     /// number in orange — the one accent on the screen's most important fact.
     private var headline: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Block \(String(format: "%02d", currentBlock)):")
+            Text("Block \(String(format: "%02d", currentBlock))")
                 .font(.system(.largeTitle, weight: .semibold))
                 .foregroundStyle(Color.textPrimary)
             (Text(Analytics.totalVolume(scoped).formatted(.number.precision(.fractionLength(0))))
@@ -329,8 +328,10 @@ struct DataView: View {
                           title: blockPRs.isEmpty ? "No PRs yet" : "\(blockPRs.count) new PR\(blockPRs.count == 1 ? "" : "s")",
                           detail: best.map { "\($0.exerciseName) \(CoachEngine.fmt($0.weight))×\($0.reps)" } ?? "This block")
             highlightTile("flame.fill",
-                          title: "\(streak)-day streak",
-                          detail: FatigueEngine.recommendsRest(streak) ? "Time for a full rest day" : "Without a full rest",
+                          // Not called a "streak": the finish screen's weekly streak owns that word,
+                          // and the two counts disagreeing read as a bug.
+                          title: "\(streak) day\(streak == 1 ? "" : "s") in a row",
+                          detail: FatigueEngine.recommendsRest(streak) ? "Time for a full rest day" : "Training without a full rest day",
                           progress: Double(streak) / Double(FatigueEngine.restNudgeThreshold),
                           tint: FatigueEngine.recommendsRest(streak) ? .warning : .accent)
             if sessionsPerWeek > 0 {
@@ -342,7 +343,7 @@ struct DataView: View {
             if let top = topMuscle, let group = top.group {
                 highlightTile("chart.bar.fill",
                               title: "\(group.label) leads",
-                              detail: "\(top.sets) hard sets this week",
+                              detail: "\(top.sets) hard set\(top.sets == 1 ? "" : "s") this week",
                               progress: Double(top.sets) / Double(Analytics.weeklySetsMAV),
                               tint: top.sets > Analytics.weeklySetsMAV ? .warning : .accent)
             }
@@ -384,8 +385,6 @@ struct DataView: View {
         .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
         .padding(DS.Spacing.md)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         .accessibilityElement(children: .combine)
     }
 
@@ -408,8 +407,8 @@ struct DataView: View {
         if let s = weekSummary {
             VStack(alignment: .leading, spacing: DS.Spacing.md) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("This Week").dsLabel()
-                    InfoPopoverButton(title: "This Week",
+                    Text("This week").dsLabel()
+                    InfoPopoverButton(title: "This week",
                         message: "This week's training — sessions done, hard working sets, and total tonnage. Aim to complete your planned sessions and keep volume steady or climbing.")
                     Spacer()
                     Text("Week \(s.week)")
@@ -433,8 +432,6 @@ struct DataView: View {
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         }
     }
 
@@ -475,8 +472,6 @@ struct DataView: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private func progressBar(pct: Double) -> some View {
@@ -495,8 +490,8 @@ struct DataView: View {
     private var prsCard: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             HStack(alignment: .firstTextBaseline) {
-                Text("PR Moments").dsLabel()
-                InfoPopoverButton(title: "PR Moments",
+                Text("PR moments").dsLabel()
+                InfoPopoverButton(title: "PR moments",
                     message: "Personal records — when a lift's estimated 1RM beats all your prior sets. Proof the work is paying off. High-rep pump sets are excluded.")
                 Spacer()
                 Text("lifetime").font(.system(.caption2)).foregroundStyle(Color.textTertiary)
@@ -513,8 +508,6 @@ struct DataView: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private func prRow(_ pr: PRMoment) -> some View {
@@ -573,8 +566,6 @@ struct DataView: View {
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         }
     }
 
@@ -641,7 +632,7 @@ struct DataView: View {
     // MARK: Weekly volume
 
     private var volumeCard: some View {
-        chartCard(title: "Weekly Volume", subtitle: "Total tonnage per week",
+        chartCard(title: "Weekly volume", subtitle: "Total tonnage per week",
                   info: "Total tonnage (weight × reps of every working set) per week. A workload gauge — gradually trending up across a block is a good sign.") {
             Chart(volume) { item in
                 // Categorical x ("W1"…"W5") gives BarMark a band to size against.
@@ -811,7 +802,7 @@ struct DataView: View {
 
     @ViewBuilder private var standardsCard: some View {
         let ratings = standardsRatings
-        chartCard(title: "Strength Standards", subtitle: "Best e1RM vs bodyweight",
+        chartCard(title: "Strength standards", subtitle: "Best e1RM vs bodyweight",
                   info: "Where your best estimated 1RM on the big lifts stands relative to your bodyweight, using widely used strength-level tables (e.g. a 1.5× bodyweight bench is advanced territory for men; thresholds adjust for females). Lifetime bests, not just this block.") {
             if standardsBodyweight == nil {
                 placeholder(icon: "scalemass",
@@ -975,7 +966,7 @@ struct DataView: View {
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Color.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Body Measurements")
+                    Text("Body measurements")
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Text("Waist, arms, body fat & progress photos")
                         .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
@@ -987,7 +978,6 @@ struct DataView: View {
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous).strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         }
         .buttonStyle(.plain)
     }
@@ -1011,7 +1001,6 @@ struct DataView: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous).strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private var weekAxis: some AxisContent {
@@ -1053,7 +1042,7 @@ private struct WorkoutPickerSheet: View {
                 Color.surface.ignoresSafeArea()
                 if workouts.isEmpty {
                     EmptyStateView(systemImage: "dumbbell",
-                                   title: "No Workouts Yet",
+                                   title: "No workouts yet",
                                    message: "Log a session and you can share it from here.")
                 } else {
                     ScrollView {
@@ -1100,8 +1089,6 @@ private struct WorkoutPickerSheet: View {
             .padding(DS.Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         }
         .buttonStyle(.plain)
     }
@@ -1125,7 +1112,7 @@ private struct WeightEntrySheet: View {
                 .padding(DS.Spacing.xl)
                 .frame(maxWidth: .infinity)
             }
-            .navigationTitle("Log Weight")
+            .navigationTitle("Log weight")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

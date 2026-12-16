@@ -233,8 +233,6 @@ struct RecoveryView: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private func insightColor(_ s: TrainingInsight.Severity) -> Color {

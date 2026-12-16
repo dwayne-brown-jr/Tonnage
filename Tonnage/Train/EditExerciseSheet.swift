@@ -9,9 +9,9 @@ enum ExerciseFormMode: Identifiable {
     var id: Int { switch self { case .edit: 0; case .swap: 1; case .addCustom: 2 } }
     var title: String {
         switch self {
-        case .edit: "Edit Prescription"
-        case .swap: "Swap Exercise"
-        case .addCustom: "Add Exercise"
+        case .edit: "Edit prescription"
+        case .swap: "Swap exercise"
+        case .addCustom: "Add exercise"
         }
     }
     var actionTitle: String { self == .addCustom ? "Add" : "Save" }
@@ -71,16 +71,22 @@ struct EditExerciseSheet: View {
                         textField("Exercise", text: $name, placeholder: "e.g. Incline DB Press")
                         typeToggles
                         if !isCardio {
-                            HStack {
+                            VStack(alignment: .leading, spacing: DS.Spacing.xs) {
                                 Text("Sets").dsLabel()
-                                Spacer()
                                 StepperField(value: $sets, step: 1, range: 1...12, unit: "sets")
                             }
                         }
-                        textField(isCardio ? "Prescription" : "Rep Range", text: $repRange,
+                        textField(isCardio ? "Prescription" : "Rep range", text: $repRange,
                                   placeholder: isCardio ? "e.g. 10 min" : "e.g. 8-10")
-                        textField(isCardio ? "Effort" : "RPE Target", text: $rpeTarget,
-                                  placeholder: isCardio ? "e.g. easy" : "e.g. 8")
+                        textField(isCardio ? "Effort" : "Target RPE per set", text: $rpeTarget,
+                                  placeholder: isCardio ? "e.g. easy" : "e.g. 7→8→8")
+                        if !isCardio {
+                            // The card shows effort as reps left; say how the two relate.
+                            Text("RPE 8 means 2 reps left in the tank, RPE 10 means none.")
+                                .font(.system(.caption))
+                                .foregroundStyle(Color.textTertiary)
+                                .padding(.top, -DS.Spacing.sm)
+                        }
                         textField("Notes", text: $notes, placeholder: "Optional cue")
                     }
                     .padding(DS.Spacing.lg)
@@ -133,7 +139,7 @@ struct EditExerciseSheet: View {
         let picks = ExerciseLibrary.quickAddSuggestions.filter { !sessionExerciseNames.contains($0) }
         if !picks.isEmpty {
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-                Text("Quick Add").dsLabel()
+                Text("Quick add").dsLabel()
                 chipGrid(picks)
                 Text("Tap to fill, or type your own below.")
                     .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
@@ -308,10 +314,7 @@ struct EditExerciseSheet: View {
                 .foregroundStyle(isOn.wrappedValue ? Color.onAccent : Color.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, DS.Spacing.sm)
-                .background(
-                    RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
-                        .fill(isOn.wrappedValue ? Color.accent : Color.surfaceElevated2)
-                )
+                .background(Capsule().fill(isOn.wrappedValue ? Color.accent : Color.surfaceElevated2))
         }
         .buttonStyle(.plain)
     }

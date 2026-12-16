@@ -22,7 +22,7 @@ struct PlanBlockSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var phase: Phase = .idle
-    /// Set when the user taps "Use This Plan" — drives the confirmation dialog. Holding
+    /// Set when the user taps "Use this plan" — drives the confirmation dialog. Holding
     /// the plan here (rather than committing on tap) gives an explicit, reversible
     /// checkpoint before we rewrite the program.
     @State private var pendingPlan: BlockPlan?
@@ -46,7 +46,7 @@ struct PlanBlockSheet: View {
         switch mode {
         case .nextBlock:     return "Plan Block \(blockLabel)"
         case .replanCurrent: return "Re-plan Block \(blockLabel)"
-        case .buildInitial:  return "Your Starting Plan"
+        case .buildInitial:  return "Your starting plan"
         }
     }
     private var loadingTitle: String {
@@ -247,8 +247,6 @@ struct PlanBlockSheet: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private func exerciseRow(_ ex: ExercisePlan) -> some View {

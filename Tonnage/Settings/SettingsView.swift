@@ -264,7 +264,7 @@ struct SettingsView: View {
         Haptics.success()
     }
 
-    private var header: some View { TonnageHeader("Settings") }
+    private var header: some View { TonnageHeader("You") }
 
     // MARK: AI Coach
 
@@ -274,7 +274,7 @@ struct SettingsView: View {
                 Label("AI Coach", systemImage: "brain.head.profile")
                     .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                 Spacer()
-                Text(keySet ? "Key Set" : "No Key")
+                Text(keySet ? "Key set" : "No key")
                     .font(.system(.caption, weight: .bold))
                     .foregroundStyle(keySet ? Color.success : Color.textSecondary)
                     .padding(.horizontal, DS.Spacing.sm).padding(.vertical, 3)
@@ -297,7 +297,7 @@ struct SettingsView: View {
             }
 
             // API key
-            Text("Anthropic API Key").dsLabel()
+            Text("Anthropic API key").dsLabel()
             SecureField(keySet ? "Enter a new key to replace" : "sk-ant-…", text: $apiKeyInput)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -309,7 +309,7 @@ struct SettingsView: View {
             HStack(spacing: DS.Spacing.sm) {
                 Button {
                     let key = apiKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
-                    // Don't store an obviously-wrong key behind a green "Key Set".
+                    // Don't store an obviously-wrong key behind a green "Key set".
                     guard key.hasPrefix("sk-ant-") else {
                         withAnimation(DS.spring) { keyError = "That doesn't look like an Anthropic key — they start with \"sk-ant-\"." }
                         Haptics.warning()
@@ -383,7 +383,8 @@ struct SettingsView: View {
                     .foregroundStyle(Color.textTertiary)
             } else {
                 Text("Connect to sync workouts and read your bodyweight, sleep, and resting heart rate.")
-                    .font(DSFont.callout).foregroundStyle(Color.textSecondary)
+                    .font(.system(.caption)).foregroundStyle(Color.textTertiary)   // match the other cards' descriptions
+                    .fixedSize(horizontal: false, vertical: true)
                 connectButton(title: "Connect Apple Health")
             }
         }
@@ -428,7 +429,9 @@ struct SettingsView: View {
                 }
             } else {
                 ouraButton(oura.status == .needsReconnect ? "Reconnect Oura" : "Connect Oura",
-                           systemImage: "link", filled: true) { await connectOura() }
+                           // Secondary: Apple Health right above is the main connect action,
+                           // and two lime buttons stacked competed for attention.
+                           systemImage: "link", filled: false) { await connectOura() }
             }
 
             if let ouraMessage {
@@ -479,7 +482,7 @@ struct SettingsView: View {
             }
         } label: {
             HStack(spacing: DS.Spacing.sm) {
-                if ouraBusy && filled { ProgressView().tint(Color.onAccent) }
+                if ouraBusy { ProgressView().tint(filled ? Color.onAccent : Color.textPrimary) }
                 Label(title, systemImage: systemImage).font(.system(.subheadline, weight: .bold))
             }
             .foregroundStyle(filled ? Color.onAccent : Color.textPrimary)
@@ -592,7 +595,7 @@ struct SettingsView: View {
         HStack {
             Text(label).dsLabel()
             Spacer()
-            TimeStepperField(seconds: seconds, step: 15)
+            TimeStepperField(seconds: seconds, step: 15, unit: "rest")
         }
     }
 
@@ -611,6 +614,10 @@ struct SettingsView: View {
                 .labelsHidden()
                 .tint(Color.accent)
             }
+            // Description right under the title, as on the other cards; the warning
+            // and settings follow it.
+            Text("A nudge on your training days so you don't break the chain.")
+                .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
 
             if reminders.authDenied {
                 Text("Notifications are off for Tonnage. Turn them on in iOS Settings → Notifications → Tonnage.")
@@ -630,9 +637,6 @@ struct SettingsView: View {
                 Label("Set for \(reminderClock) on your selected days.", systemImage: "checkmark.circle.fill")
                     .font(.system(.caption2)).foregroundStyle(Color.success)
             }
-
-            Text("A nudge on your training days so you don't break the chain.")
-                .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
         }
     }
 
@@ -807,7 +811,7 @@ struct SettingsView: View {
             Label("Feedback", systemImage: "envelope.fill")
                 .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
             Text("Hit a bug or have an idea? I read everything — your version and device are attached automatically.")
-                .font(DSFont.callout).foregroundStyle(Color.textSecondary)
+                .font(.system(.caption)).foregroundStyle(Color.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 if MailComposeView.canSend {
@@ -859,7 +863,6 @@ struct SettingsView: View {
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous).strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private var divider: some View { Rectangle().fill(Color.hairline).frame(width: DS.Stroke.hairline, height: 28) }

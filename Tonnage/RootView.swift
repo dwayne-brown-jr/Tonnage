@@ -220,12 +220,12 @@ struct RootView: View {
             Tab(value: .train) {
                 TrainView()
             } label: {
-                Label { Text("Train") } icon: { Image.tabIcon("dumbbell.fill") }
+                Label { Text("Today") } icon: { Image.tabIcon("house") }
             }
             Tab(value: .coach) {
                 CoachView()
             } label: {
-                Label { Text("Coach") } icon: { Image.tabIcon("bubble.left.and.text.bubble.right.fill") }
+                Label { Text("Coach") } icon: { Image.tabIcon("bubble.left") }
             }
             Tab(value: .move) {
                 MoveView()
@@ -235,15 +235,16 @@ struct RootView: View {
             Tab(value: .data) {
                 DataView()
             } label: {
-                Label { Text("Data") } icon: { Image.tabIcon("chart.xyaxis.line") }
+                Label { Text("Progress") } icon: { Image.tabIcon("chart.bar") }
             }
             Tab(value: .settings) {
                 SettingsView()
             } label: {
-                Label { Text("Settings") } icon: { Image.tabIcon("gearshape.fill") }
+                Label { Text("You") } icon: { Image.tabIcon("person") }
             }
         }
-        .tint(.accent)
+        // Selected tab reads white on the bar's highlight; lime is kept for actions.
+        .tint(Color.textPrimary)
     }
 }
 
@@ -251,8 +252,9 @@ private extension Image {
     /// Tab-bar glyph at a fixed, smaller size. The iOS 26 tab bar re-sizes SF Symbols to its
     /// own (large) default and ignores font/scale modifiers, so render the symbol into a
     /// template bitmap it displays as-is — the tab tint still applies.
-    static func tabIcon(_ name: String, pointSize: CGFloat = 15) -> Image {
-        let config = UIImage.SymbolConfiguration(pointSize: pointSize, weight: .semibold)
+    static func tabIcon(_ name: String, pointSize: CGFloat = 16) -> Image {
+        // Thin outline glyphs, as in the reference design.
+        let config = UIImage.SymbolConfiguration(pointSize: pointSize, weight: .regular)
         guard let symbol = UIImage(systemName: name, withConfiguration: config) else {
             return Image(systemName: name)
         }

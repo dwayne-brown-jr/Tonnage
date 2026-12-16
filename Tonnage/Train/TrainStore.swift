@@ -43,6 +43,8 @@ final class TrainStore {
     /// When true (user started an early deload for this block+week), the Coach's Call
     /// treats this week like W5: ~60% loads, big reserve. Set by TrainView.
     var deloadOverridden = false
+    /// A deload week, early (manual) or the block's planned W5: set cues hold, never add.
+    var isDeloadWeek: Bool { deloadOverridden || (workout?.weekNumber ?? 0) >= 5 }
     /// How long you've been away, recomputed each load. Drives the returning-lifter load
     /// scaling in the Coach's Call and the welcome-back card on TRAIN.
     private(set) var layoff: Layoff?
@@ -407,11 +409,36 @@ final class TrainStore {
         if resetSets {
             for s in (ex.sets ?? []) { context.delete(s) }
             ex.sets = makeSets(name: name, isCompound: isCompound, isCardio: isCardio, sets: sets, repRange: repRange, block: block, week: week, sessionName: w.sessionName)
+        } else if !isCardio {   // cardio has no Sets field: its one row stays as is
+            matchWorkingSetCount(of: ex, to: sets, in: context)
         }
         w.isCustomized = true
         save()
         rebuildGuidance(for: w, block: block, week: week)
         Haptics.impact(.rigid)
+    }
+
+    /// After an edit changes the set count, add rows (copying the last one) or drop
+    /// trailing unlogged working sets so today matches the prescription. Logged sets,
+    /// warm-ups and drop sets are never removed.
+    private func matchWorkingSetCount(of ex: LoggedExercise, to target: Int, in context: ModelContext) {
+        let working = { ex.orderedSets.filter { !$0.isWarmup && !$0.isDropSet } }
+        var count = working().count
+        while count < target {
+            let next = ((ex.sets ?? []).map(\.sortOrder).max() ?? -1) + 1
+            let last = working().last ?? ex.orderedSets.last
+            let set = LoggedSet(weight: last?.weight ?? 0, reps: last?.reps ?? 0, rpe: nil,
+                                durationSeconds: last?.durationSeconds, distanceMiles: last?.distanceMiles,
+                                flights: last?.flights, completed: false, sortOrder: next)
+            context.insert(set)
+            ex.sets = (ex.sets ?? []) + [set]
+            count += 1
+        }
+        while count > target, let drop = working().last(where: { !$0.completed }) {
+            ex.sets?.removeAll { $0 === drop }
+            context.delete(drop)
+            count -= 1
+        }
     }
 
     // MARK: Supersets

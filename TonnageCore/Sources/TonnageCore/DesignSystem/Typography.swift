@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Type scale. Built on text-style system fonts so everything scales with Dynamic
-/// Type for free. Headers are plain system sans at medium/semibold weight in
-/// sentence case (quiet, modern); all numbers + metadata use a MONOSPACED design.
+/// Type for free. One sans family throughout; numbers use tabular (monospaced)
+/// digits so they don't jitter as they change, but not a monospaced typeface.
 ///
 /// `sized(_:)` is the escape hatch for one-off sizes (rings, hero numerals): it
 /// keeps the size but still scales with Dynamic Type, unlike `.system(size:)`.
@@ -22,11 +22,11 @@ public enum DSFont {
     public static var callout:   Font { .system(.callout) }
     public static var caption:   Font { .system(.caption) }
 
-    // Numbers + metadata — monospaced.
-    public static var numberXL:  Font { .system(.largeTitle,  design: .monospaced, weight: .medium) }
-    public static var number:    Font { .system(.title3,      design: .monospaced, weight: .medium) }
-    public static var numberSm:  Font { .system(.subheadline, design: .monospaced, weight: .regular) }
-    public static var mono:      Font { .system(.caption,     design: .monospaced, weight: .regular) }
+    // Numbers + metadata — sans with tabular digits.
+    public static var numberXL:  Font { .system(.largeTitle,  weight: .bold).monospacedDigit() }
+    public static var number:    Font { .system(.title3,      weight: .semibold).monospacedDigit() }
+    public static var numberSm:  Font { .system(.subheadline, weight: .medium).monospacedDigit() }
+    public static var mono:      Font { .system(.caption,     weight: .medium).monospacedDigit() }
 }
 
 // MARK: - Label styling

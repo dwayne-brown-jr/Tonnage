@@ -25,7 +25,7 @@ struct ExerciseDirectionsSheet: View {
                         } else {
                             EmptyStateView(
                                 systemImage: "book.closed",
-                                title: "No Directions Yet",
+                                title: "No directions yet",
                                 message: "This movement doesn't have a write-up — go by your coaching note and good form."
                             )
                         }
@@ -35,7 +35,7 @@ struct ExerciseDirectionsSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .navigationTitle("How To")
+            .navigationTitle("How to")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -71,7 +71,7 @@ struct ExerciseDirectionsSheet: View {
     /// Front/back body map with the movement's prime movers lit, plus a two-row legend.
     private func musclesPanel(_ t: MuscleTargets) -> some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
-            Text("Muscles Worked").dsLabel()
+            Text("Muscles worked").dsLabel()
             VStack(spacing: DS.Spacing.md) {
                 MuscleMapView(.targets(t))
                     .frame(height: 250)
@@ -88,10 +88,6 @@ struct ExerciseDirectionsSheet: View {
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                    .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline)
-            )
         }
     }
 
@@ -152,10 +148,6 @@ struct ExerciseDirectionsSheet: View {
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                    .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline)
-            )
         }
     }
 
@@ -165,7 +157,7 @@ struct ExerciseDirectionsSheet: View {
                 .font(.system(.footnote, weight: .bold))
                 .foregroundStyle(Color.accent)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Coaching Note").dsLabel()
+                Text("Coaching note").dsLabel()
                 Text(coachNote)
                     .font(.system(.subheadline, weight: .medium))
                     .foregroundStyle(Color.textPrimary)

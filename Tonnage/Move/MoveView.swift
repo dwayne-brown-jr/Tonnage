@@ -63,7 +63,7 @@ struct MoveView: View {
 
     private var quickAdd: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
-            Text("Quick Add").dsLabel()
+            Text("Quick add").dsLabel()
             LazyVGrid(columns: columns, spacing: DS.Spacing.sm) {
                 ForEach(quickKinds) { kind in
                     Button {
@@ -86,10 +86,6 @@ struct MoveView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 92)
                         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline)
-                        )
                     }
                     .buttonStyle(.plain)
                 }
@@ -120,10 +116,6 @@ struct MoveView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, DS.Spacing.md)
                 .background(Color.surfaceElevated, in: Capsule())
-                .overlay(
-                    RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                        .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline)
-                )
             }
             .buttonStyle(.plain)
             .disabled(importing)
@@ -203,7 +195,7 @@ struct MoveView: View {
             Text("Recent").dsLabel()
             if activities.isEmpty {
                 EmptyStateView(systemImage: "figure.walk.motion",
-                               title: "Nothing Logged Yet",
+                               title: "Nothing logged yet",
                                message: "Tap a card above to log a walk, stairs, or recovery work.")
                     .frame(minHeight: 220)
             } else {
@@ -258,8 +250,6 @@ private struct ActivityRow: View {
         }
         .padding(DS.Spacing.md)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private var metricsSummary: String {

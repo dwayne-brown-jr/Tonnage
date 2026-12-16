@@ -108,8 +108,6 @@ struct BodyView: View {
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         }
         .buttonStyle(.plain)
     }
@@ -189,8 +187,6 @@ struct BodyView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(DS.Spacing.md)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     @ViewBuilder private func deltaChip(_ m: BodyMetrics.Latest) -> some View {
@@ -257,8 +253,6 @@ struct BodyView: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private func typePicker(current: MeasurementType) -> some View {
@@ -299,8 +293,6 @@ struct BodyView: View {
         .frame(maxWidth: .infinity)
         .padding(DS.Spacing.xl)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     // MARK: Progress photos
@@ -342,8 +334,6 @@ struct BodyView: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private var photoStrip: some View {
@@ -379,8 +369,6 @@ struct BodyView: View {
                     .padding(6)
             }
             .clipShape(RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
-                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         }
         .buttonStyle(.plain)
     }

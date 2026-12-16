@@ -19,6 +19,9 @@ struct SessionArtwork: View {
     var focus: String = ""
     /// How much of the photo shows through the darkening scrim (the text sits on top).
     var dim: Double = 0.55
+    /// How dark the bottom edge gets. Cards fade almost to the page colour so text below
+    /// them sits on a solid ground; the full-screen player keeps the photo visible.
+    var bottomShade: Double = 0.92
     var glyphSize: CGFloat = 190
 
     static func slug(_ text: String) -> String {
@@ -94,7 +97,7 @@ struct SessionArtwork: View {
                         .blendMode(.screen)
                 }
                 .overlay {
-                    LinearGradient(colors: [Color.black.opacity(dim * 0.8), Color.black.opacity(dim), Color.surface.opacity(0.92)],
+                    LinearGradient(colors: [Color.black.opacity(dim * 0.8), Color.black.opacity(dim), Color.surface.opacity(bottomShade)],
                                    startPoint: .top, endPoint: .bottom)
                 }
                 .clipped()

@@ -58,7 +58,7 @@ struct CoachView: View {
             }
             if !vm.messages.isEmpty {
                 Divider()
-                Button(role: .destructive) { vm.clear() } label: { Label("Clear Chat", systemImage: "trash") }
+                Button(role: .destructive) { vm.clear() } label: { Label("Clear chat", systemImage: "trash") }
             }
         } label: {
             HStack(spacing: 4) {
@@ -109,7 +109,7 @@ struct CoachView: View {
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.accent)
             VStack(spacing: DS.Spacing.xs) {
-                Text("Your Coach").font(DSFont.title).foregroundStyle(Color.textPrimary)
+                Text("Your coach").font(DSFont.title).foregroundStyle(Color.textPrimary)
                 Text(vm.hasKey
                      ? "Ask about your week, a swap, or how to train around your recovery."
                      : "Add your Anthropic API key in Settings, then ask away.")
@@ -120,6 +120,7 @@ struct CoachView: View {
                     .font(DSFont.caption).foregroundStyle(Color.textTertiary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, DS.Spacing.lg)   // was running to the screen edges
             }
             if vm.hasKey {
                 VStack(spacing: DS.Spacing.sm) {
@@ -129,7 +130,6 @@ struct CoachView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(DS.Spacing.md)
                                 .background(Color.surfaceElevated, in: Capsule())
-                                .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
                         }
                         .buttonStyle(.plain)
                     }
@@ -174,7 +174,6 @@ struct CoachView: View {
                 .padding(.horizontal, DS.Spacing.md)
                 .padding(.vertical, DS.Spacing.sm)
                 .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous).strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
 
             Button { send(input) } label: {
                 Image(systemName: "arrow.up")
@@ -195,11 +194,11 @@ struct CoachView: View {
     /// Shared-key allowance line. The proxy reports the remaining count after the first
     /// call; until then we just note that a daily limit applies.
     private var sharedKeyNote: String {
-        let tail = " · add your own key in Settings for unlimited"
+        let tail = " · add your own key under You for unlimited"
         guard let n = vm.quotaRemaining else {
             return "Free Coach messages are limited daily on the shared key" + tail
         }
-        return (n > 0 ? "\(n) free Coach messages left today" : "Out of free Coach messages today") + tail
+        return (n > 0 ? "\(n) free Coach message\(n == 1 ? "" : "s") left today" : "Out of free Coach messages today") + tail
     }
 
     private var canSend: Bool { !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !vm.isSending }

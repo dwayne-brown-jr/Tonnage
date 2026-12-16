@@ -73,6 +73,6 @@ enum SharedKeyQuota {
     static func cacheRemaining(_ n: Int) { UserDefaults.standard.set(max(0, n), forKey: remainingKey) }
 
     static var limitMessage: String {
-        "You've used today's free Coach messages on the shared key. Add your own Anthropic API key in Settings for unlimited chat — the free allowance resets tomorrow."
+        "You've used today's free Coach messages on the shared key. Add your own Anthropic API key under You for unlimited chat — the free allowance resets tomorrow."
     }
 }

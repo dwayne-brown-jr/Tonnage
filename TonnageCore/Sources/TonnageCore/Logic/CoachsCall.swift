@@ -251,7 +251,8 @@ public enum CoachEngine {
     /// are reserved for compounds. `increment` is one load step for this lift (5 lb by
     /// default, 2.5 for small lifts); a bodyweight set cues reps instead of load.
     public static func nextSetCue(loggedRPE: Double, targetRPE: Double?, isCompound: Bool,
-                                  holdProgression: Bool = false, increment: Double = 5,
+                                  holdProgression: Bool = false, isDeload: Bool = false,
+                                  increment: Double = 5,
                                   isBodyweight: Bool = false) -> NextSetCue {
         let target = min(max(targetRPE ?? 8, rpeTargetRange.lowerBound), rpeTargetRange.upperBound)
         let gap = target - loggedRPE
@@ -276,6 +277,10 @@ public enum CoachEngine {
             cue = NextSetCue(label: "Heavy — drop \(fmt(increment)) lb", weightDeltaLb: -increment, direction: .down)
         } else {
             cue = NextSetCue(label: "Tough — hold", weightDeltaLb: 0, direction: .hold)
+        }
+        // A deload week is meant to feel easy: never add load because it did.
+        if isDeload, cue.direction == .up {
+            return NextSetCue(label: "Deload — keep it light", weightDeltaLb: 0, direction: .hold)
         }
         // Under-recovered → never chase more load, even if the set felt easy.
         if holdProgression, cue.direction == .up {

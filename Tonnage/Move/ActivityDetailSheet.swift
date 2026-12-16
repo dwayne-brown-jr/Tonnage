@@ -96,10 +96,10 @@ struct ActivityDetailSheet: View {
             stat("Duration", durationText, "")
             if let d = activity.distanceMiles, d > 0 {
                 stat("Distance", CoachEngine.fmt(d), "mi")
-                if let pace = paceText { stat("Avg Pace", pace, "/mi") }
+                if let pace = paceText { stat("Avg pace", pace, "/mi") }
             }
             if let c = activity.activeCalories, c > 0 {
-                stat("Active Cal", "\(c)", "cal")
+                stat("Active cal", "\(c)", "cal")
             }
             if let f = activity.flights, f > 0 {
                 stat("Flights", "\(f)", "")

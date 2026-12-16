@@ -30,13 +30,13 @@ final class TonnageUITests: XCTestCase {
         let app = launchedApp()
         let tabs = app.tabBars.firstMatch
         XCTAssertTrue(tabs.waitForExistence(timeout: 10), "Tab bar should appear")
-        for (tab, header) in [("Coach", "Coach"), ("Move", "Move"), ("Data", "Data")] {
+        for (tab, header) in [("Coach", "Coach"), ("Move", "Move"), ("Progress", "Progress")] {
             tabs.buttons[tab].tap()
             XCTAssertTrue(app.staticTexts[header].firstMatch.waitForExistence(timeout: 5),
                           "\(header) header should appear after tapping \(tab)")
         }
         // Train opens on the greeting, so its landmark is the session hero's action.
-        tabs.buttons["Train"].tap()
+        tabs.buttons["Today"].tap()
         XCTAssertTrue(app.buttons["train.hero.start"].waitForExistence(timeout: 5),
                       "Train should show the session hero after tapping Train")
     }
@@ -78,11 +78,11 @@ final class TonnageUITests: XCTestCase {
     @MainActor
     func testDataShowsSeededContent() throws {
         let app = launchedApp()
-        app.tabBars.firstMatch.buttons["Data"].tap()
+        app.tabBars.firstMatch.buttons["Progress"].tap()
         // Seeded demo data → DATA shows real cards, not the empty state.
         // Card labels render uppercased (`dsLabel`), and that's what accessibility reports.
-        XCTAssertTrue(app.staticTexts["This Week"].waitForExistence(timeout: 5),
-                      "DATA should show the This Week card with seeded data")
+        XCTAssertTrue(app.staticTexts["This week"].waitForExistence(timeout: 5),
+                      "DATA should show the This week card with seeded data")
         XCTAssertFalse(app.staticTexts["No Data Yet"].exists,
                        "DATA should not show the empty state when data is seeded")
     }

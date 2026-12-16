@@ -21,6 +21,7 @@ struct WorkoutPlayerView: View {
     /// The exercise on screen. Nil follows the first one with a set still to do.
     @State private var focusID: PersistentIdentifier?
     @State private var showComplete = false
+    @State private var confirmEarlyFinish = false
     @State private var openedAt = Date.now
     /// The exercise whose directions sheet is open (from the rest screen's "How to do it").
     @State private var demo: LoggedExercise?
@@ -68,7 +69,7 @@ struct WorkoutPlayerView: View {
         SessionArtwork(exerciseName: current?.name,
                        sessionName: workout?.sessionName ?? "",
                        focus: workout?.sessionTemplate?.subtitle ?? "",
-                       dim: 0.66, glyphSize: 320)
+                       dim: 0.62, bottomShade: 0.8, glyphSize: 320)
             .ignoresSafeArea()
     }
 
@@ -86,22 +87,32 @@ struct WorkoutPlayerView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
                 Spacer(minLength: DS.Spacing.sm)
             } else {
-                Spacer(minLength: DS.Spacing.md)
                 if let current {
-                    // Each set slides in from the right as the last one leaves. At the
-                    // largest text sizes the panel can outgrow the screen, so it scrolls.
-                    ViewThatFits(in: .vertical) {
-                        setPanel(current)
-                        ScrollView { setPanel(current) }
-                            .scrollIndicators(.hidden)
+                    // The set sits low, just above the controls, so the photo fills the top
+                    // of the screen. At the largest text sizes the panel can outgrow the
+                    // space, so it scrolls (only then).
+                    GeometryReader { geo in
+                        ScrollView {
+                            setPanel(current)
+                                .id(currentSet?.persistentModelID ?? current.persistentModelID)
+                                // Each set slides in from the right as the last one leaves.
+                                .transition(reduceMotion ? .opacity : .asymmetric(
+                                    insertion: .move(edge: .trailing).combined(with: .opacity),
+                                    removal: .move(edge: .leading).combined(with: .opacity)))
+                                .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .bottom)
+                        }
+                        .scrollIndicators(.hidden)
+                        .scrollBounceBehavior(.basedOnSize)
+                        .defaultScrollAnchor(.bottom)
                     }
-                    .id(currentSet?.persistentModelID ?? current.persistentModelID)
-                    .transition(reduceMotion ? .opacity : .asymmetric(
-                        insertion: .move(edge: .trailing).combined(with: .opacity),
-                        removal: .move(edge: .leading).combined(with: .opacity)))
+                    .padding(.top, DS.Spacing.md)
+                } else {
+                    Spacer(minLength: DS.Spacing.md)
                 }
-                Spacer(minLength: DS.Spacing.md)
-                if let current { transport(current) }
+                if let current {
+                    transport(current)
+                        .padding(.top, DS.Spacing.lg)
+                }
             }
             statBar
                 .padding(.top, DS.Spacing.lg)
@@ -149,7 +160,8 @@ struct WorkoutPlayerView: View {
                 Spacer()
                 Button {
                     Haptics.selection()
-                    showComplete = true
+                    // Finishing with sets still open is easy to do by accident: confirm it.
+                    if doneSets < totalSets { confirmEarlyFinish = true } else { showComplete = true }
                 } label: {
                     Text("Finish")
                         .font(.system(.subheadline, weight: .semibold))
@@ -161,6 +173,13 @@ struct WorkoutPlayerView: View {
                 .buttonStyle(.plain)
                 .disabled(doneSets == 0)
                 .opacity(doneSets == 0 ? 0.4 : 1)
+                .confirmationDialog("Finish with \(doneSets) of \(totalSets) sets logged?",
+                                    isPresented: $confirmEarlyFinish, titleVisibility: .visible) {
+                    Button("Finish workout") { showComplete = true }
+                    Button("Keep going", role: .cancel) {}
+                } message: {
+                    Text("Sets you didn't log stay unlogged. You can come back and log them later today.")
+                }
             }
             segments
         }
@@ -199,7 +218,7 @@ struct WorkoutPlayerView: View {
 
             if let set = currentSet {
                 if isLoaded(ex) {
-                    bigLoad(set)
+                    bigLoad(set, in: ex)
                 } else if let seconds = set.durationSeconds, seconds > 0 {
                     bigTime(seconds)
                 }
@@ -213,7 +232,7 @@ struct WorkoutPlayerView: View {
                     .foregroundStyle(Color.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let next = upNext(after: ex, set: set) {
-                    Text("Up next · \(next)")
+                    Text(next)
                         .font(.system(.footnote))
                         .foregroundStyle(Color.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -232,16 +251,18 @@ struct WorkoutPlayerView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func bigLoad(_ set: LoggedSet) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(set.weight > 0 ? CoachEngine.fmt(set.weight) : "BW")
+    private func bigLoad(_ set: LoggedSet, in ex: LoggedExercise) -> some View {
+        // "BW" only for moves done with bodyweight; an unloaded barbell lift reads "0 lb".
+        let bodyweight = set.weight <= 0 && ExerciseLibrary.isBodyweight(ex.name)
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(bodyweight ? "BW" : CoachEngine.fmt(set.weight))
                 .font(.system(size: 92, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(Color.textPrimary)
                 .contentTransition(.numericText())
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            if set.weight > 0 {
+            if !bodyweight {
                 Text("lb")
                     .font(.system(.title2, weight: .semibold))
                     .foregroundStyle(Color.textSecondary)
@@ -253,8 +274,8 @@ struct WorkoutPlayerView: View {
                 .contentTransition(.numericText())
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(set.weight > 0 ? "\(CoachEngine.fmt(set.weight)) pounds for \(set.reps) reps"
-                                           : "Bodyweight for \(set.reps) reps")
+        .accessibilityLabel(bodyweight ? "Bodyweight for \(set.reps) reps"
+                                       : "\(CoachEngine.fmt(set.weight)) pounds for \(set.reps) reps")
     }
 
     /// Target time for cardio and timed holds, as large as the load on a lifting set.
@@ -278,6 +299,9 @@ struct WorkoutPlayerView: View {
                     StepperField(value: Binding(get: { Double(set.reps) }, set: { set.reps = Int($0) }),
                                  step: 1, range: 0...100, unit: "reps")
                 }
+                // Full height for the numbers: without it the fields got a squeezed height
+                // and the values shrank to their minimum scale.
+                .fixedSize(horizontal: false, vertical: true)
                 let chipLayout = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: DS.Spacing.sm))
                     : AnyLayout(HStackLayout(spacing: DS.Spacing.sm))
@@ -313,13 +337,20 @@ struct WorkoutPlayerView: View {
     /// Effort as "reps left", stored as RPE (10 − reps left) — what the progression engine reads.
     private func repsLeftMenu(_ set: LoggedSet) -> some View {
         Menu {
-            ForEach([("Skip", nil), ("0 · all-out", 10.0), ("1 left", 9.0), ("2 left", 8.0),
-                     ("3 left", 7.0), ("4+ · easy", 6.0)] as [(String, Double?)], id: \.0) { option in
-                Button(option.0) {
-                    set.rpe = option.1
-                    store.save()
-                    Haptics.selection()
+            Section("Reps left in the tank") {
+                ForEach([("0 · all-out", 10.0), ("1 left", 9.0), ("2 left", 8.0),
+                         ("3 left", 7.0), ("4+ · easy", 6.0)] as [(String, Double)], id: \.0) { option in
+                    Button(option.0) {
+                        set.rpe = option.1
+                        store.save()
+                        Haptics.selection()
+                    }
                 }
+            }
+            Button("Don't record effort") {
+                set.rpe = nil
+                store.save()
+                Haptics.selection()
             }
         } label: {
             chip(set.rpe.map { "\(CoachEngine.repsLeftLabel(fromRPE: $0)) reps left" } ?? "Reps left",
@@ -534,7 +565,7 @@ struct WorkoutPlayerView: View {
         if isLoaded(ex) {
             parts.append(ex.repRange.isEmpty ? "\(set.reps) reps" : "\(ex.repRange) reps")
             if set.weight > 0 { parts.append("\(CoachEngine.fmt(set.weight)) lb") }
-            let target = CoachEngine.repsLeftTarget(from: ex.rpeTarget)
+            let target = store.isDeloadWeek ? "4–5" : CoachEngine.repsLeftTarget(from: ex.rpeTarget)
             if !target.isEmpty, !set.isWarmup { parts.append("\(target) left") }
         } else if !ex.repRange.isEmpty {
             parts.append(ex.repRange)
@@ -549,12 +580,14 @@ struct WorkoutPlayerView: View {
             // Alternate through the pair: the next movement in the chain with work left,
             // wrapping back to the first after the last one.
             let order = Array(chain[(k + 1)...]) + Array(chain[...k])
-            if let next = order.first(where: { left($0) > 0 }) { return next.name }
-        } else if left(ex) > 0 {
-            return "\(ex.name), \(left(ex)) more"
+            if let next = order.first(where: { left($0) > 0 }) { return "Up next · \(next.name)" }
         }
-        guard let i = exercises.firstIndex(where: { $0 === (chain.last ?? ex) }) else { return nil }
-        return exercises[(i + 1)...].first { !$0.isFullyLogged }?.name
+        // Same lift still has sets left: the "Set 1 of 3" line already says so, so name
+        // what comes after it instead.
+        let prefix = left(ex) > 0 ? "After this" : "Up next"
+        guard let i = exercises.firstIndex(where: { $0 === (chain.last ?? ex) }),
+              let next = exercises[(i + 1)...].first(where: { !$0.isFullyLogged }) else { return nil }
+        return "\(prefix) · \(next.name)"
     }
 
     /// Last comparable session's set in the same working slot.
@@ -567,12 +600,14 @@ struct WorkoutPlayerView: View {
         return (g.weight == set.weight && g.reps == set.reps) ? nil : g
     }
 
-    /// Runs from the first logged set of today's session; before that, from when the player opened.
+    /// From whichever is earlier: the first logged set of today's session or opening the
+    /// player. (Using only the first set made the clock jump back to 0:00 when it was logged.)
     private func elapsed(at now: Date) -> TimeInterval {
+        let sinceOpen = max(0, now.timeIntervalSince(openedAt))
         if let w = workout, w.completedSetCount > 0, Calendar.current.isDateInToday(w.date), w.date < now {
-            return now.timeIntervalSince(w.date)
+            return max(now.timeIntervalSince(w.date), sinceOpen)
         }
-        return max(0, now.timeIntervalSince(openedAt))
+        return sinceOpen
     }
 
     private func clock(_ interval: TimeInterval) -> String { WorkoutClock.string(interval) }
@@ -795,8 +830,10 @@ struct WorkoutCompleteView: View {
         return LazyVGrid(columns: columns, spacing: DS.Spacing.sm) {
             tile("Time", WorkoutClock.string(workout.sessionInterval().duration), "")
             tile("Volume", workout.totalVolume.formatted(.number.precision(.fractionLength(0))), "lb")
-            tile("Sets", "\(workout.completedSetCount)", "sets")
-            tile("Reps", "\(workout.totalReps)", "reps")
+            // The tile label already says what the number is, so no "sets"/"reps" unit
+            // (which also read "1 sets").
+            tile("Sets", "\(workout.completedSetCount)", "")
+            tile("Reps", "\(workout.totalReps)", "")
         }
     }
 

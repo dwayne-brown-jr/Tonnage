@@ -63,7 +63,7 @@ struct DayDetailSheet: View {
             Image(systemName: "calendar")
                 .font(.system(.largeTitle, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
-            Text("Nothing Logged").font(DSFont.title).foregroundStyle(Color.textPrimary)
+            Text("Nothing logged").font(DSFont.title).foregroundStyle(Color.textPrimary)
             Text("No lift, rest day, or cardio recorded for this day.")
                 .font(.system(.subheadline))
                 .foregroundStyle(Color.textSecondary)
@@ -91,7 +91,7 @@ struct DayDetailSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(workout.dayType == .lift
                          ? (workout.sessionName.isEmpty ? "Workout" : workout.sessionName)
-                         : (workout.dayType == .activeRest ? "Active Recovery" : "Full Rest"))
+                         : (workout.dayType == .activeRest ? "Active recovery" : "Full rest"))
                         .font(DSFont.title).foregroundStyle(Color.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Block \(String(format: "%02d", workout.blockNumber)) · Week \(workout.weekNumber)")
@@ -138,8 +138,6 @@ struct DayDetailSheet: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private func totals(_ value: String, _ label: String) -> some View {
@@ -192,7 +190,5 @@ struct DayDetailSheet: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 }

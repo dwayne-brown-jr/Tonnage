@@ -71,11 +71,7 @@ struct ReadinessCard: View {
         }
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                .strokeBorder(bandColor.opacity(0.30), lineWidth: DS.Stroke.hairline)
-        )
+        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { onOpen() }
         .accessibilityElement(children: .combine)

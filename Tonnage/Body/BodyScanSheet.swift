@@ -216,7 +216,7 @@ struct BodyScanSheet: View {
 
     private func analyze() async {
         guard let route = CoachKey.route else {
-            phase = .error("Add your Anthropic API key in Settings to use photo estimates.")
+            phase = .error("Add your Anthropic API key under You to use photo estimates.")
             return
         }
         phase = .loading

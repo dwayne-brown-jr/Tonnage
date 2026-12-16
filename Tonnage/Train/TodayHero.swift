@@ -171,8 +171,6 @@ struct SessionHeroCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { SessionArtwork(sessionName: sessionName, focus: focus, dim: 0.3) }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 }
 
@@ -238,8 +236,6 @@ struct PlanList: View {
             .padding(.horizontal, DS.Spacing.md)
             .padding(.vertical, DS.Spacing.xs)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         }
     }
 }
@@ -298,8 +294,6 @@ struct RecentSessionsList: View {
                 .padding(.horizontal, DS.Spacing.md)
                 .padding(.vertical, DS.Spacing.xs)
                 .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-                    .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
             }
         }
     }

@@ -7,6 +7,8 @@ struct TimeStepperField: View {
     @Binding var seconds: Int
     var step: Int = 30
     var range: ClosedRange<Int> = 0...(24 * 3600)
+    /// Caption under the value ("rest", "hold"…). "min:sec" says how to read it.
+    var unit: String = "min:sec"
 
     @State private var editing = false
     @State private var draft = ""
@@ -39,7 +41,7 @@ struct TimeStepperField: View {
                         .contentShape(Rectangle())
                         .onTapGesture { beginEditing() }
                 }
-                Text("time")
+                Text(unit)
                     .font(.system(.caption2, weight: .semibold))
                     .foregroundStyle(Color.textSecondary)
             }
@@ -54,7 +56,7 @@ struct TimeStepperField: View {
         .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                .strokeBorder(focused ? Color.accent : Color.hairline, lineWidth: focused ? 1.5 : DS.Stroke.hairline)
+                .strokeBorder(focused ? Color.accent : Color.clear, lineWidth: 1.5)
         )
         .animation(DS.snappySpring, value: focused)
     }

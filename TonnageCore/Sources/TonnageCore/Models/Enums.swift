@@ -11,8 +11,8 @@ public enum DayType: String, Codable, CaseIterable, Sendable, Identifiable {
     public var title: String {
         switch self {
         case .lift:       "Lift"
-        case .activeRest: "Active Rest"
-        case .fullRest:   "Full Rest"
+        case .activeRest: "Active rest"
+        case .fullRest:   "Full rest"
         }
     }
 

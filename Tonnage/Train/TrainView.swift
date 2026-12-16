@@ -159,7 +159,7 @@ struct TrainView: View {
         }
         .fullScreenCover(item: $player) { route in
             WorkoutPlayerView(store: store,
-                              weekLabel: "Week \(week) of 5",
+                              weekLabel: heroWeekLabel,
                               startAtSummary: route == .summary)
                 .environment(restTimer)   // covers don't reliably inherit @Observable env
                 .environment(health)
@@ -221,7 +221,7 @@ struct TrainView: View {
             if dayType == .lift, let workout = store.workout, let session {
                 SessionHeroCard(sessionName: session.name,
                                 focus: session.subtitle,
-                                weekLabel: "Week \(week) of 5",
+                                weekLabel: heroWeekLabel,
                                 exerciseCount: workout.orderedExercises.count,
                                 doneSets: workout.orderedExercises.reduce(0) { $0 + $1.orderedSets.filter(\.completed).count },
                                 totalSets: workout.orderedExercises.reduce(0) { $0 + $1.orderedSets.count }) {
@@ -360,9 +360,7 @@ struct TrainView: View {
         }
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.accent.opacity(0.35), lineWidth: 1))
+        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
         .transition(.opacity.combined(with: .move(edge: .top)))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Welcome back. It has been \(layoff.summary). Loads reduced to about \(layoff.loadPercent) percent.")
@@ -387,10 +385,8 @@ struct TrainView: View {
                 .foregroundStyle(Color.accent)
                 .buttonStyle(.plain)
         }
-        .padding(DS.Spacing.sm)
-        .background(Color.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.accent.opacity(0.35), lineWidth: 1))
+        .padding(DS.Spacing.md)
+        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Early deload active this week. Loads cut to about 60 percent.")
     }
@@ -403,7 +399,7 @@ struct TrainView: View {
             Image(systemName: "calendar")
                 .font(.system(.footnote, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
-            Text("Workout Date").dsLabel()
+            Text("Workout date").dsLabel()
             Spacer()
             DatePicker("", selection: Binding(get: { workout.date },
                                               set: { workout.date = $0; store.save() }),
@@ -453,7 +449,7 @@ struct TrainView: View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             TodayGreeting { blockMenu }
             WeekDayStrip(workouts: allWorkouts)
-            WeekSelector(week: $week)
+            WeekSelector(week: $week, deloaded: deloadActive)
             DayTypeToggle(dayType: $dayType)
         }
         .padding(.top, DS.Spacing.sm)
@@ -507,11 +503,11 @@ struct TrainView: View {
                 }
             }
             Button { showPlanBlock = true } label: {
-                Label("Plan block \(String(format: "%02d", currentBlock + 1)) (Coach)",
+                Label("Plan block \(String(format: "%02d", currentBlock + 1)) with Coach",
                       systemImage: "brain.head.profile")
             }
             Button { showReplanBlock = true } label: {
-                Label("Re-plan This Block (Coach)", systemImage: "arrow.triangle.2.circlepath")
+                Label("Re-plan this block with Coach", systemImage: "arrow.triangle.2.circlepath")
             }
             Button(role: .destructive) { confirmNewBlock = true } label: {
                 Label("Start empty block", systemImage: "plus.circle")
@@ -611,6 +607,8 @@ struct TrainView: View {
     /// `LSApplicationQueriesSchemes` so `canOpenURL` can answer honestly).
     private static let fuelLogURL = URL(string: "tonnagefuel://log?slot=postWorkout")!
     private var canOpenFuel: Bool { UIApplication.shared.canOpenURL(Self.fuelLogURL) }
+
+    private var heroWeekLabel: String { deloadActive ? "Week \(week) · Deload" : "Week \(week) of 5" }
 
     private var deloadActive: Bool { deloadOverrideKey == "\(selectedBlock):\(week)" }
 
@@ -734,7 +732,7 @@ private struct RestDayView: View {
                 .foregroundStyle(Color.accent)
 
             VStack(spacing: DS.Spacing.xs) {
-                Text(dayType == .activeRest ? "Active Recovery" : "Full Rest")
+                Text(dayType == .activeRest ? "Active recovery" : "Full rest")
                     .font(DSFont.title)
                     .foregroundStyle(Color.textPrimary)
                 // "today" is wrong once the date picker is backdated — the button label
@@ -751,7 +749,7 @@ private struct RestDayView: View {
 
             // Pick the day this rest is for — defaults to today, or backdate a missed rest.
             HStack {
-                Text("Rest Day").dsLabel()
+                Text("Rest day").dsLabel()
                 Spacer()
                 DatePicker("", selection: $date, in: ...Date.now, displayedComponents: [.date])
                     .labelsHidden()
@@ -805,7 +803,7 @@ private struct SessionNotesField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-            Text("Session Notes").dsLabel()
+            Text("Session notes").dsLabel()
             TextField("How did it feel? Sleep, energy, pumps, niggles…",
                       text: $workout.notes, axis: .vertical)
                 .font(DSFont.body)

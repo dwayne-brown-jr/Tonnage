@@ -24,12 +24,20 @@ struct PlateCalculatorSheet: View {
                         inputs
                         plateVisual
                         breakdown
-                        if let onApply { applyButton(onApply) }
                     }
                     .padding(DS.Spacing.lg)
                 }
             }
-            .navigationTitle("Plate Calculator")
+            // Pinned so "Use … lb" is reachable at the medium detent without scrolling.
+            .safeAreaInset(edge: .bottom) {
+                if let onApply {
+                    applyButton(onApply)
+                        .padding(.horizontal, DS.Spacing.lg)
+                        .padding(.vertical, DS.Spacing.sm)
+                        .background(Color.surface)
+                }
+            }
+            .navigationTitle("Plate calculator")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -70,6 +78,7 @@ struct PlateCalculatorSheet: View {
             Text(label).dsLabel()
             Spacer()
             StepperField(value: value, step: step, range: 0...2000, unit: unit)
+                .frame(width: 200)   // same width for every row, so the fields line up
         }
     }
 
@@ -79,7 +88,7 @@ struct PlateCalculatorSheet: View {
                 .font(DSFont.numberXL)
                 .foregroundStyle(loadout.isExact ? Color.accent : Color.textPrimary)
             Text(loadout.isBelowBar ? "empty bar (\(CoachEngine.fmt(bar))) · lighter than the bar"
-                 : loadout.isExact ? "loaded · per bar" : "closest below \(CoachEngine.fmt(target))")
+                 : loadout.isExact ? "total on the bar" : "closest below \(CoachEngine.fmt(target))")
                 .font(.system(.caption, weight: .medium))
                 .foregroundStyle(Color.textTertiary)
 
@@ -111,14 +120,15 @@ struct PlateCalculatorSheet: View {
                 .fill(Color.accent)
                 .frame(width: 16, height: height)
             Text(CoachEngine.fmt(plate))
-                .font(.system(.caption2, design: .monospaced, weight: .bold))
+                .font(.system(.caption2, weight: .bold))
+                .monospacedDigit()
                 .foregroundStyle(Color.textSecondary)
         }
     }
 
     private var breakdown: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-            Text("Per Side").dsLabel()
+            Text("Per side").dsLabel()
             if loadout.perSide.isEmpty {
                 Text("No plates needed.").font(DSFont.callout).foregroundStyle(Color.textSecondary)
             } else {

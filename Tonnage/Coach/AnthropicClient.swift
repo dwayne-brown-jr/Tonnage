@@ -48,14 +48,14 @@ enum CoachError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .missingKey: "Add your Anthropic API key in Settings to chat with your coach."
+        case .missingKey: "Add your Anthropic API key under You to chat with your coach."
         case .network:    "Couldn't reach the network. Check your connection and try again."
-        case .http(401, _): "Your API key was rejected (401). Double-check it in Settings."
+        case .http(401, _): "Your API key was rejected (401). Double-check it under You."
         // 429 from the proxy carries the friendly daily-quota message — surface it directly.
         case .http(429, let message): message == "unknown" ? "Rate limited — give it a moment, then try again." : message
         case .http(let code, let message): "API error \(code): \(message)"
         case .serverUnavailable:
-            "Coach is unavailable right now. Try again shortly — or add your own Anthropic API key in Settings for unlimited access."
+            "Coach is unavailable right now. Try again shortly — or add your own Anthropic API key under You for unlimited access."
         case .decoding:   "Got an unexpected response from the API."
         case .empty:      "The coach didn't return anything — try rephrasing."
         }

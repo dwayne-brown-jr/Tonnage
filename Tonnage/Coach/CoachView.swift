@@ -48,7 +48,7 @@ struct CoachView: View {
     // MARK: Header
 
     private var header: some View {
-        TonnageHeader("COACH") { modelMenu }
+        TonnageHeader("Coach") { modelMenu }
     }
 
     private var modelMenu: some View {
@@ -62,7 +62,7 @@ struct CoachView: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Image(systemName: "cpu").font(.system(size: 11, weight: .bold))
+                Image(systemName: "cpu").font(.system(.caption2, weight: .bold))
                 Text(model == .haiku ? "Fast" : "Deep").font(.system(.caption, weight: .bold))
             }
             .foregroundStyle(Color.textSecondary)
@@ -178,7 +178,7 @@ struct CoachView: View {
 
             Button { send(input) } label: {
                 Image(systemName: "arrow.up")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.system(.title3, weight: .bold))
                     .foregroundStyle(Color.onAccent)
                     .frame(width: 40, height: 40)
                     .background(Circle().fill(canSend ? Color.accent : Color.surfaceElevated2))

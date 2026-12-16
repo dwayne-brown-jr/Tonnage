@@ -1,7 +1,7 @@
 import SwiftUI
 import TonnageCore
 
-/// Floating rest-timer bar: a glowing accent countdown ring + label + controls.
+/// Floating rest-timer bar: time left, a progress bar, the exercise and controls.
 /// Sits above the tab bar while a rest is active.
 struct RestTimerBar: View {
     @Environment(RestTimer.self) private var timer
@@ -18,6 +18,7 @@ struct RestTimerBar: View {
                     .foregroundStyle(Color.textPrimary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
+                progressBar.padding(.top, 2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             controls
@@ -32,7 +33,6 @@ struct RestTimerBar: View {
             RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
                 .strokeBorder(Color.accent.opacity(0.45), lineWidth: 1)
         )
-        .shadow(color: Color.accent.opacity(0.25), radius: 18, x: 0, y: 6)
         .padding(.horizontal, DS.Spacing.md)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
@@ -42,30 +42,38 @@ struct RestTimerBar: View {
         return timer.label.isEmpty ? "Next set" : timer.label
     }
 
+    /// Time left as a plain number (a check when done).
     private var ring: some View {
-        ZStack {
-            Circle().stroke(Color.surfaceElevated, lineWidth: 6)   // track recessed into the bar
-            Circle()
-                .trim(from: 0, to: timer.phase == .done ? 1 : timer.progress)
-                .stroke(Color.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .shadow(color: Color.accent.opacity(0.6), radius: 6)
-                .animation(.linear(duration: 0.25), value: timer.progress)
+        Group {
             if timer.phase == .done {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 18, weight: .black))
+                    .font(.system(.title2, weight: .bold))
                     .foregroundStyle(Color.accent)
                     .symbolEffect(.bounce, value: timer.phase == .done)
             } else {
                 Text(mmss(timer.remainingSeconds))
-                    .font(.system(.callout, design: .monospaced, weight: .bold))
+                    .font(.system(.title2, weight: .bold))
+                    .monospacedDigit()
                     .foregroundStyle(Color.textPrimary)
-                    .contentTransition(.numericText())
+                    .contentTransition(.numericText(countsDown: true))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
         }
-        .frame(width: 54, height: 54)
+        .frame(width: 62, alignment: .leading)
+    }
+
+    /// How much of the rest has gone, along the foot of the bar.
+    private var progressBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.10))
+                Capsule().fill(Color.accent)
+                    .frame(width: geo.size.width * (timer.phase == .done ? 1 : 1 - timer.progress))
+                    .animation(.linear(duration: 0.25), value: timer.progress)
+            }
+        }
+        .frame(height: 4)
     }
 
     @ViewBuilder private var controls: some View {

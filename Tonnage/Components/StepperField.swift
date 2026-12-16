@@ -74,8 +74,6 @@ struct StepperField: View {
             if !unit.isEmpty {
                 Text(unit)
                     .font(.system(.caption2, weight: .semibold))
-                    .textCase(.uppercase)
-                    .kerning(0.5)
                     .foregroundStyle(Color.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -90,7 +88,7 @@ struct StepperField: View {
     private func stepButton(systemName: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 13, weight: .bold))
+                .font(.system(.footnote, weight: .bold))
                 .foregroundStyle(Color.textSecondary)
                 .frame(width: 30, height: 44)
                 .contentShape(Rectangle())

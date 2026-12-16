@@ -1,9 +1,9 @@
 import SwiftUI
 import TonnageCore
 
-/// A full-width light band that scrolls the block's wins past ("BENCH PRESS +10 LB ·
-/// BACK SQUAT +20 LB · 4 PRS"). Poster energy for the DATA tab: dark condensed type on
-/// the light band, loops seamlessly, and holds still when Reduce Motion is on.
+/// A full-width strip that scrolls the block's wins past ("Bench Press +10 lb ·
+/// Back Squat +20 lb · 4 PRs"). A quiet status bar for the Data tab: monospaced text on
+/// a bordered surface, loops seamlessly, and holds still when Reduce Motion is on.
 struct TickerBand: View {
     let items: [String]
     /// Points per second.
@@ -15,9 +15,11 @@ struct TickerBand: View {
     var body: some View {
         // The band is a fixed-height strip; the scrolling text is laid over it, so its
         // (very wide) natural width never reaches the page's layout.
-        Color.textPrimary
+        Color.surfaceElevated
             .frame(maxWidth: .infinity)
             .frame(height: 34)
+            .overlay(alignment: .top) { Color.hairline.frame(height: DS.Stroke.hairline) }
+            .overlay(alignment: .bottom) { Color.hairline.frame(height: DS.Stroke.hairline) }
             .overlay(alignment: .leading) {
                 if reduceMotion {
                     run.padding(.leading, DS.Spacing.screen)
@@ -42,11 +44,10 @@ struct TickerBand: View {
         HStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 Text(item)
-                    .font(.system(size: 15, weight: .heavy).width(.condensed))
-                    .kerning(0.8)
-                    .foregroundStyle(Color.surface)
+                    .font(DSFont.mono)
+                    .foregroundStyle(Color.textSecondary)
                 Text("  ·  ")
-                    .font(.system(size: 15, weight: .heavy).width(.condensed))
+                    .font(DSFont.mono)
                     .foregroundStyle(Color.accent)
             }
         }
@@ -56,7 +57,7 @@ struct TickerBand: View {
 }
 
 #Preview("Ticker") {
-    TickerBand(items: ["BACK SQUAT +20 LB", "BENCH PRESS +10 LB", "ROMANIAN DEADLIFT +10 LB", "4 PRS", "12/20 SESSIONS"])
+    TickerBand(items: ["Back Squat +20 lb", "Bench Press +10 lb", "Romanian Deadlift +10 lb", "4 PRs", "12/20 sessions"])
         .padding(.vertical)
         .background(Color.surface)
         .preferredColorScheme(.dark)

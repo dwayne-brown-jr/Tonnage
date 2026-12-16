@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import SwiftData
 import TonnageCore
 
@@ -219,6 +220,97 @@ final class TrainStore {
     }
 
     func save() { context?.saveOrReport() }
+
+    // MARK: Completing a set (shared by the exercise cards and the workout player)
+
+    /// What should happen on screen after a set is toggled.
+    enum SetOutcome {
+        /// The set was un-checked.
+        case uncompleted
+        /// Completed with nothing to follow (warm-up, cardio, or a drop set comes straight after).
+        case carryOn
+        /// Mid-superset: no rest, go straight to this partner movement.
+        case supersetPartner(LoggedExercise)
+        /// Rest started. `refocus` is the head of a superset chain to swing back to, if any.
+        case rest(refocus: LoggedExercise?)
+    }
+
+    /// Toggle a set's completion and run everything that hangs off it: timestamps, the
+    /// session re-anchor, the Fuel hand-off, the rest timer, carry-forward and the PR check.
+    @discardableResult
+    func toggleComplete(_ set: LoggedSet, in exercise: LoggedExercise, restTimer: RestTimer) -> SetOutcome {
+        // Is this the FIRST working set being completed on this workout? If so, the session
+        // shell was dated when it was first opened (could be a different day than you actually
+        // train). Re-anchor the workout to NOW so the week strip, "days lifted," and the
+        // Apple Health workout time all reflect the real training day — not a preview tap.
+        // Skip this if the user backdated the workout (date isn't today) — then it's intentional.
+        let isFirstCompletion = !set.completed && !set.isWarmup
+            && (exercise.workout?.completedSetCount ?? 0) == 0
+        withAnimation(DS.spring) { set.completed.toggle() }
+        guard set.completed else {
+            Haptics.impact(.rigid)
+            save()
+            return .uncompleted
+        }
+        set.timestamp = .now   // when it was done — the session's real length for Health
+        Haptics.success()
+        if isFirstCompletion, let workout = exercise.workout,
+           Calendar.current.isDateInToday(workout.date) {
+            workout.date = .now
+        }
+        // First working set of the day = the session is live. Tell Fuel so it can
+        // shift today's macros (idempotent — later sets don't move the timestamp).
+        if isFirstCompletion, let workout = exercise.workout, workout.dayType == .lift {
+            FuelBridge.markSessionStarted(sessionName: workout.sessionName)
+        }
+        var outcome = SetOutcome.carryOn
+        if !exercise.isCardio && !set.isWarmup {
+            if hasPendingDropSet(after: set, in: exercise) {
+                // A drop set follows immediately — strip weight and go, no rest.
+            } else if exercise.supersetWithNext, let partner = nextExercise(after: exercise) {
+                // Mid-superset: no rest — go straight to the partner movement.
+                outcome = .supersetPartner(partner)
+            } else {
+                // Warm-ups don't trigger the rest timer; superset chains rest here, at the end.
+                restTimer.startRest(forCompound: exercise.isCompound, label: exercise.name)
+                let head = supersetHead(of: exercise)
+                outcome = .rest(refocus: head !== exercise && !head.isFullyLogged ? head : nil)
+            }
+        }
+        carryForward(from: set, in: exercise)
+        checkForPR(set, exercise: exercise)   // lifetime PR? celebrate in the moment
+        save()
+        return outcome
+    }
+
+    /// Seeds the next set with what you just lifted. Prescribed sets are all created up front
+    /// from the Coach's Call, so with no history to draw on they start at 0 and you'd retype
+    /// the same load every set — worst on a first-ever session, which has no history at all.
+    /// Only fills sets still sitting at the untouched default, so it never overwrites your own
+    /// entry, a warm-up ramp, a drop set's reduced load, or a cue you tapped.
+    private func carryForward(from set: LoggedSet, in exercise: LoggedExercise) {
+        guard !exercise.isCardio, !set.isWarmup, set.weight > 0 else { return }
+        let ordered = exercise.orderedSets
+        guard let i = ordered.firstIndex(where: { $0 === set }) else { return }
+        for next in ordered[(i + 1)...] where !next.isWarmup {
+            guard !next.completed, next.weight == 0 else { return }   // stop at the first set already set up
+            next.weight = set.weight
+            if next.reps == 0 { next.reps = set.reps }
+            return
+        }
+    }
+
+    func hasPendingDropSet(after set: LoggedSet, in exercise: LoggedExercise) -> Bool {
+        let sets = exercise.orderedSets
+        guard let i = sets.firstIndex(where: { $0 === set }), i + 1 < sets.count else { return false }
+        return sets[i + 1].isDropSet && !sets[i + 1].completed
+    }
+
+    /// Record the "how hard was it?" answer for the session on screen.
+    func setEffort(_ effort: Int?) {
+        workout?.effort = effort
+        save()
+    }
 
     /// This exercise's top set week by week across the block on screen (same session), for
     /// the week bars and the "+15 LB THIS BLOCK" chip. Fetches only that block + session,

@@ -58,7 +58,7 @@ struct OnboardingView: View {
                     withAnimation(DS.spring) { page -= 1 }
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(.subheadline, weight: .bold))
                         .foregroundStyle(Color.textSecondary)
                         .frame(width: 32, height: 32)
                         .background(Circle().fill(Color.surfaceElevated2))
@@ -68,8 +68,8 @@ struct OnboardingView: View {
             } else {
                 Color.clear.frame(width: 32, height: 32)
             }
-            Text("TONNAGE")
-                .font(.system(.caption2, weight: .bold)).kerning(3)
+            Text("Tonnage")
+                .font(.system(.caption2, weight: .bold))
                 .foregroundStyle(Color.accent)
             Spacer()
             Button {
@@ -133,7 +133,7 @@ struct OnboardingView: View {
                     RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
                         .fill(Color.accent.opacity(0.14))
                     Image(systemName: icon)
-                        .font(.system(size: 30, weight: .bold))
+                        .font(.system(.largeTitle, weight: .bold))
                         .foregroundStyle(Color.accent)
                 }
                 .frame(width: 64, height: 64)
@@ -178,7 +178,7 @@ struct OnboardingView: View {
                 bodyText("You choose how your week is structured — Full Body, Upper/Lower, or Push/Pull/Legs. The exercises, sets, reps, and effort targets stay consistent so they're actually progressable. Here's the shape of one:")
                 VStack(spacing: DS.Spacing.sm) {
                     ForEach(split.sessionSpecs, id: \.name) { spec in
-                        splitRow(spec.name.uppercased(), spec.focus)
+                        splitRow(spec.name, spec.focus)
                     }
                 }
                 bodyText("Currently \(split.label) (\(split.daysPerWeek) days/week) — set it anytime from Settings → Training Split.")
@@ -202,11 +202,11 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: DS.Spacing.md) {
                 bodyText("Each block ramps up, then deloads. The week sets the intent:")
                 VStack(spacing: DS.Spacing.sm) {
-                    phaseRow("W1", "RAMP", "Ease in — leave 3–4 in reserve")
-                    phaseRow("W2", "BUILD", "Add load if last week was clean")
-                    phaseRow("W3", "PUSH", "Add load again, or a rep")
-                    phaseRow("W4", "PEAK", "True top sets, no grinders")
-                    phaseRow("W5", "DELOAD", "~60% load, stay crisp")
+                    phaseRow("W1", "Ramp", "Ease in — leave 3–4 in reserve")
+                    phaseRow("W2", "Build", "Add load if last week was clean")
+                    phaseRow("W3", "Push", "Add load again, or a rep")
+                    phaseRow("W4", "Peak", "True top sets, no grinders")
+                    phaseRow("W5", "Deload", "~60% load, stay crisp")
                 }
             }
         }
@@ -247,7 +247,7 @@ struct OnboardingView: View {
                 Text(feel).font(.system(.caption2)).foregroundStyle(Color.textTertiary)
             }
             Spacer(minLength: DS.Spacing.sm)
-            Image(systemName: "arrow.right").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.textTertiary)
+            Image(systemName: "arrow.right").font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
             Text(result)
                 .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.accent)
                 .multilineTextAlignment(.trailing)
@@ -290,7 +290,7 @@ struct OnboardingView: View {
     private func signalRow(_ icon: String, _ name: String, _ detail: String) -> some View {
         HStack(spacing: DS.Spacing.md) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(.subheadline, weight: .bold))
                 .foregroundStyle(Color.accent)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 1) {
@@ -328,7 +328,7 @@ struct OnboardingView: View {
                     if connecting {
                         ProgressView().tint(Color.onAccent)
                     } else {
-                        Image(systemName: "heart.fill").font(.system(size: 15, weight: .bold))
+                        Image(systemName: "heart.fill").font(.system(.subheadline, weight: .bold))
                     }
                     Text(connecting ? "Connecting…" : "Connect Apple Health")
                         .font(.system(.subheadline, weight: .bold))

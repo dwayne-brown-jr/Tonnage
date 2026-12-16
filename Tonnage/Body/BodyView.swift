@@ -52,7 +52,7 @@ struct BodyView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { Haptics.impact(.light); showEntry = true } label: {
-                    Image(systemName: "plus").font(.system(size: 16, weight: .bold))
+                    Image(systemName: "plus").font(.system(.callout, weight: .bold))
                 }
                 .tint(.accent)
                 .accessibilityLabel("Log measurement")
@@ -91,7 +91,7 @@ struct BodyView: View {
         PhotosPicker(selection: $scanPickerItem, matching: .images, photoLibrary: .shared()) {
             HStack(spacing: DS.Spacing.md) {
                 Image(systemName: "sparkles")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(.title3, weight: .semibold))
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Color.accent)
                 VStack(alignment: .leading, spacing: 2) {
@@ -103,7 +103,7 @@ struct BodyView: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .bold)).foregroundStyle(Color.textTertiary)
+                    .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
             }
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -176,8 +176,8 @@ struct BodyView: View {
 
     private func metricCard(_ m: BodyMetrics.Latest) -> some View {
         VStack(alignment: .leading, spacing: DS.Spacing.xs) {
-            Text(m.type.label.uppercased())
-                .font(.system(.caption2, weight: .bold)).kerning(0.6)
+            Text(m.type.label)
+                .font(.system(.caption2, weight: .bold))
                 .foregroundStyle(Color.textTertiary)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(fmt(m.value)).font(DSFont.number).monospacedDigit()
@@ -198,7 +198,7 @@ struct BodyView: View {
             let improving = (d < 0) == m.type.lowerIsBetter
             HStack(spacing: 2) {
                 Image(systemName: d < 0 ? "arrow.down" : "arrow.up")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.system(.caption2, weight: .bold))
                 Text(fmt(abs(d))).font(.system(.caption2, weight: .semibold)).monospacedDigit()
             }
             .foregroundStyle(improving ? Color.success : Color.textTertiary)
@@ -269,7 +269,7 @@ struct BodyView: View {
         } label: {
             HStack(spacing: DS.Spacing.xs) {
                 Text(current.label).font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.textPrimary)
-                Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.textTertiary)
+                Image(systemName: "chevron.up.chevron.down").font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
             }
             .padding(.horizontal, DS.Spacing.md).padding(.vertical, DS.Spacing.sm)
             .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
@@ -282,7 +282,7 @@ struct BodyView: View {
     private var measurementsEmpty: some View {
         VStack(spacing: DS.Spacing.md) {
             Image(systemName: "ruler.fill")
-                .font(.system(size: 34, weight: .semibold))
+                .font(.system(.largeTitle, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.accent)
             Text("Track your measurements").font(.system(.headline, weight: .bold)).foregroundStyle(Color.textPrimary)
@@ -365,7 +365,7 @@ struct BodyView: View {
                     ZStack {
                         Color.surfaceElevated2
                         VStack(spacing: 4) {
-                            Image(systemName: "icloud.slash").font(.system(size: 18, weight: .semibold))
+                            Image(systemName: "icloud.slash").font(.system(.title3, weight: .semibold))
                             Text("On another\ndevice").font(.system(.caption2)).multilineTextAlignment(.center)
                         }
                         .foregroundStyle(Color.textSecondary)
@@ -394,10 +394,10 @@ struct BodyView: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: iCloudSync ? "icloud.fill" : "iphone")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.system(.caption2, weight: .bold))
                 Text(iCloudSync ? "iCloud" : "On-device")
                     .font(.system(.caption, weight: .bold))
-                Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .bold))
+                Image(systemName: "chevron.up.chevron.down").font(.system(.caption2, weight: .bold))
             }
             .foregroundStyle(Color.textSecondary)
             .padding(.horizontal, DS.Spacing.sm).padding(.vertical, 5)
@@ -496,8 +496,8 @@ private struct PhotoCompareView: View {
             ZStack {
                 Color.black.ignoresSafeArea()
                 HStack(spacing: 2) {
-                    pane(title: "BEFORE", selection: $beforePhoto)
-                    pane(title: "AFTER", selection: $afterPhoto)
+                    pane(title: "Before", selection: $beforePhoto)
+                    pane(title: "After", selection: $afterPhoto)
                 }
             }
             .navigationTitle("Compare")
@@ -527,7 +527,7 @@ private struct PhotoCompareView: View {
                 ZStack {
                     Color.surfaceElevated
                     VStack(spacing: 4) {
-                        Image(systemName: "icloud.slash").font(.system(size: 24, weight: .semibold))
+                        Image(systemName: "icloud.slash").font(.system(.title, weight: .semibold))
                         Text("On another device").font(.system(.caption2))
                     }
                     .foregroundStyle(Color.textTertiary)
@@ -548,10 +548,10 @@ private struct PhotoCompareView: View {
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Text(title).font(.system(size: 10, weight: .heavy)).kerning(1)
+                    Text(title).font(.system(.caption2, weight: .semibold))
                     Text(selection.wrappedValue?.date.formatted(.dateTime.month(.abbreviated).day().year()) ?? "—")
                         .font(.system(.caption, weight: .bold))
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .bold))
+                    Image(systemName: "chevron.up.chevron.down").font(.system(.caption2, weight: .bold))
                 }
                 .foregroundStyle(Color.textPrimary)
                 .padding(.horizontal, DS.Spacing.sm).padding(.vertical, 6)

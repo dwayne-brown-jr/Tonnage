@@ -299,6 +299,7 @@ public enum CoachContext {
             var line = "- \(header): " + (exercises.isEmpty ? "no completed sets" : exercises.joined(separator: "; "))
             let note = PromptSafety.quoted(w.notes)
             if !note.isEmpty { line += " | note: \(note)" }
+            if let effort = w.effort, (1...5).contains(effort) { line += " | felt \(effort)/5 hard" }
             return line
         }
     }

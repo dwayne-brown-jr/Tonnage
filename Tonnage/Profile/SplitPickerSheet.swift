@@ -79,13 +79,13 @@ struct SplitPickerSheet: View {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Spacing.sm) {
                     Text(preset.label).font(.system(.headline, weight: .bold)).foregroundStyle(Color.textPrimary)
                     if preset == current {
-                        Text("CURRENT").font(.system(.caption2, weight: .heavy)).kerning(0.5)
+                        Text("Current").font(.system(.caption2, weight: .semibold))
                             .foregroundStyle(Color.textSecondary)
                             .padding(.horizontal, 5).padding(.vertical, 2)
                             .background(Capsule().fill(Color.surfaceElevated2))
                     }
                     if preset == recommended {
-                        Text("RECOMMENDED").font(.system(.caption2, weight: .heavy)).kerning(0.5)
+                        Text("Recommended").font(.system(.caption2, weight: .semibold))
                             .foregroundStyle(Color.onAccent)
                             .padding(.horizontal, 5).padding(.vertical, 2)
                             .background(Capsule().fill(Color.accent))
@@ -95,7 +95,7 @@ struct SplitPickerSheet: View {
                         .font(.system(.caption, weight: .bold))
                         .foregroundStyle(isSelected ? Color.accent : Color.textTertiary)
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(.title3, weight: .semibold))
                         .foregroundStyle(isSelected ? Color.accent : Color.textTertiary)
                 }
                 Text(preset.blurb).font(DSFont.caption).foregroundStyle(Color.textSecondary)

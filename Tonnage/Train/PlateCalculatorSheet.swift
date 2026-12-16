@@ -95,7 +95,6 @@ struct PlateCalculatorSheet: View {
                 }
                 Text("per side")
                     .font(.system(.caption2, weight: .semibold))
-                    .textCase(.uppercase)
                     .foregroundStyle(Color.textTertiary)
             }
         }
@@ -112,7 +111,7 @@ struct PlateCalculatorSheet: View {
                 .fill(Color.accent)
                 .frame(width: 16, height: height)
             Text(CoachEngine.fmt(plate))
-                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .font(.system(.caption2, design: .monospaced, weight: .bold))
                 .foregroundStyle(Color.textSecondary)
         }
     }

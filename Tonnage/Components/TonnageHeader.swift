@@ -2,7 +2,7 @@ import SwiftUI
 import TonnageCore
 
 /// Standard pinned screen header for the secondary tabs (Coach / Move / Data /
-/// Settings): a compact condensed title with an optional trailing accessory, on the
+/// Settings): a compact title with an optional trailing accessory, on the
 /// page's own surface so it reads like TRAIN's header. (TRAIN uses its own collapsing
 /// header, which carries the TONNAGE wordmark.)
 struct TonnageHeader<Trailing: View>: View {

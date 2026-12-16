@@ -4,7 +4,7 @@ import SwiftData
 import TonnageCore
 
 /// Simulator/dev-only sample data. Seeds three weeks of realistic training against the
-/// current program so DATA, the Today card, per-muscle volume, PRs, progression, and the
+/// current program so Data, the Today card, per-muscle volume, PRs, progression, and the
 /// share cards all populate without needing a device + Apple Watch. Compiled out of release.
 enum DemoData {
 

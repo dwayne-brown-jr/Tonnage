@@ -77,8 +77,8 @@ struct WorkoutShareCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("TONNAGE")
-                    .font(.system(.caption, weight: .heavy).width(.condensed)).kerning(2)
+                Text("Tonnage")
+                    .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(Color.accent)
                 Spacer()
                 Text(workout.date.formatted(.dateTime.month(.abbreviated).day().year()))
@@ -87,10 +87,10 @@ struct WorkoutShareCard: View {
             .padding(.bottom, 18)
 
             Text(workout.sessionName.isEmpty ? "Workout" : workout.sessionName)
-                .font(.system(size: 36, weight: .heavy).width(.condensed))
+                .font(.system(size: 36, weight: .semibold))
                 .foregroundStyle(Color.textPrimary)
-            Text("BLOCK \(String(format: "%02d", workout.blockNumber)) · WEEK \(workout.weekNumber)")
-                .font(.system(.caption, weight: .bold)).kerning(1)
+            Text("Block \(String(format: "%02d", workout.blockNumber)) · Week \(workout.weekNumber)")
+                .font(.system(.caption, weight: .bold))
                 .foregroundStyle(Color.textSecondary)
                 .padding(.bottom, 20)
 
@@ -114,11 +114,11 @@ struct WorkoutShareCard: View {
             Rectangle().fill(Color.hairline).frame(height: 1)
 
             HStack {
-                ShareStat(value: Int(workout.totalVolume).formatted(), label: "VOLUME · LB")
+                ShareStat(value: Int(workout.totalVolume).formatted(), label: "Volume · lb")
                 Spacer()
-                ShareStat(value: "\(workout.completedSetCount)", label: "SETS")
+                ShareStat(value: "\(workout.completedSetCount)", label: "Sets")
                 Spacer()
-                ShareStat(value: "\(lifts.count)", label: "LIFTS")
+                ShareStat(value: "\(lifts.count)", label: "Lifts")
             }
             .padding(.top, 16)
         }
@@ -142,33 +142,33 @@ struct BlockShareCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("TONNAGE")
-                    .font(.system(.caption, weight: .heavy).width(.condensed)).kerning(2)
+                Text("Tonnage")
+                    .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(Color.accent)
                 Spacer()
-                Text("CHECK-IN")
-                    .font(.system(.caption2, weight: .bold)).kerning(1).foregroundStyle(Color.textTertiary)
+                Text("Check-in")
+                    .font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
             }
             .padding(.bottom, 16)
 
-            Text("BLOCK \(String(format: "%02d", block))")
-                .font(.system(size: 40, weight: .heavy).width(.condensed))
+            Text("Block \(String(format: "%02d", block))")
+                .font(.system(size: 40, weight: .semibold))
                 .foregroundStyle(Color.textPrimary)
                 .padding(.bottom, 20)
 
             HStack {
-                ShareStat(value: Int(volume).formatted(), label: "VOLUME · LB")
+                ShareStat(value: Int(volume).formatted(), label: "Volume · lb")
                 Spacer()
-                ShareStat(value: "\(sets)", label: "SETS")
+                ShareStat(value: "\(sets)", label: "Sets")
                 Spacer()
-                ShareStat(value: "\(sessions)", label: "SESSIONS")
+                ShareStat(value: "\(sessions)", label: "Sessions")
             }
             .padding(.bottom, prs.isEmpty ? 0 : 20)
 
             if !prs.isEmpty {
                 Rectangle().fill(Color.hairline).frame(height: 1).padding(.bottom, 14)
-                Text("RECENT PRs")
-                    .font(.system(.caption2, weight: .bold)).kerning(1).foregroundStyle(Color.textTertiary)
+                Text("Recent PRs")
+                    .font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
                     .padding(.bottom, 8)
                 VStack(spacing: 9) {
                     ForEach(Array(prs.prefix(3))) { pr in
@@ -203,36 +203,36 @@ struct WeekShareCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("TONNAGE")
-                    .font(.system(.caption, weight: .heavy).width(.condensed)).kerning(2)
+                Text("Tonnage")
+                    .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(Color.accent)
                 Spacer()
-                Text("WEEKLY RECAP")
-                    .font(.system(.caption2, weight: .bold)).kerning(1).foregroundStyle(Color.textTertiary)
+                Text("Weekly recap")
+                    .font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
             }
             .padding(.bottom, 16)
 
-            Text("WEEK \(String(format: "%02d", summary.week))")
-                .font(.system(size: 40, weight: .heavy).width(.condensed))
+            Text("Week \(String(format: "%02d", summary.week))")
+                .font(.system(size: 40, weight: .semibold))
                 .foregroundStyle(Color.textPrimary)
-            Text("BLOCK \(String(format: "%02d", block))")
-                .font(.system(.caption, weight: .bold)).kerning(1)
+            Text("Block \(String(format: "%02d", block))")
+                .font(.system(.caption, weight: .bold))
                 .foregroundStyle(Color.textSecondary)
                 .padding(.bottom, 20)
 
             HStack {
-                ShareStat(value: "\(summary.sessions)", label: "SESSIONS")
+                ShareStat(value: "\(summary.sessions)", label: "Sessions")
                 Spacer()
-                ShareStat(value: "\(summary.sets)", label: "HARD SETS")
+                ShareStat(value: "\(summary.sets)", label: "Hard sets")
                 Spacer()
-                ShareStat(value: Int(summary.volume).formatted(), label: "VOLUME · LB")
+                ShareStat(value: Int(summary.volume).formatted(), label: "Volume · lb")
             }
             .padding(.bottom, prs.isEmpty ? 0 : 20)
 
             if !prs.isEmpty {
                 Rectangle().fill(Color.hairline).frame(height: 1).padding(.bottom, 14)
-                Text("PRs THIS WEEK")
-                    .font(.system(.caption2, weight: .bold)).kerning(1).foregroundStyle(Color.textTertiary)
+                Text("PRs this week")
+                    .font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
                     .padding(.bottom, 8)
                 VStack(spacing: 9) {
                     ForEach(Array(prs.prefix(3))) { pr in
@@ -263,19 +263,19 @@ struct ActivityShareCard: View {
     let activity: Activity
 
     private var stats: [(value: String, label: String)] {
-        var s: [(value: String, label: String)] = [(durationText, "DURATION")]
-        if let d = activity.distanceMiles, d > 0 { s.append((CoachEngine.fmt(d), "DISTANCE · MI")) }
-        if let c = activity.activeCalories, c > 0 { s.append(("\(c)", "ACTIVE CAL")) }
-        if s.count < 3, let f = activity.flights, f > 0 { s.append(("\(f)", "FLIGHTS")) }
-        if s.count < 3, let p = paceText { s.append((p, "PACE · /MI")) }
+        var s: [(value: String, label: String)] = [(durationText, "Duration")]
+        if let d = activity.distanceMiles, d > 0 { s.append((CoachEngine.fmt(d), "Distance · mi")) }
+        if let c = activity.activeCalories, c > 0 { s.append(("\(c)", "Active cal")) }
+        if s.count < 3, let f = activity.flights, f > 0 { s.append(("\(f)", "Flights")) }
+        if s.count < 3, let p = paceText { s.append((p, "Pace · /mi")) }
         return Array(s.prefix(3))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("TONNAGE")
-                    .font(.system(.caption, weight: .heavy).width(.condensed)).kerning(2)
+                Text("Tonnage")
+                    .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(Color.accent)
                 Spacer()
                 Text(activity.date.formatted(.dateTime.month(.abbreviated).day().year()))
@@ -294,10 +294,10 @@ struct ActivityShareCard: View {
                 .frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(activity.name)
-                        .font(.system(size: 30, weight: .heavy).width(.condensed))
+                        .font(.system(size: 30, weight: .semibold))
                         .foregroundStyle(Color.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
-                    Text(activity.kind.label.uppercased())
-                        .font(.system(.caption, weight: .bold)).kerning(1)
+                    Text(activity.kind.label)
+                        .font(.system(.caption, weight: .bold))
                         .foregroundStyle(Color.textSecondary)
                 }
             }
@@ -338,11 +338,11 @@ private struct ShareStat: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(.system(.title2, weight: .heavy).monospacedDigit())
+                .font(.system(.title2, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Color.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.6)
             Text(label)
-                .font(.system(size: 9, weight: .bold)).kerning(0.5)
+                .font(.system(size: 9, weight: .bold))
                 .foregroundStyle(Color.textTertiary)
         }
     }

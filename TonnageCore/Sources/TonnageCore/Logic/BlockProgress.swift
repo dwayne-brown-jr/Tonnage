@@ -36,11 +36,11 @@ public struct BlockProgress: Equatable, Sendable {
         return best - first
     }
 
-    /// The chip text, e.g. "+15 LB" or "+3 REPS" — short enough to sit beside the card's
+    /// The chip text, e.g. "+15 lb" or "+3 reps" — short enough to sit beside the card's
     /// tags. Only for real gains. VoiceOver reads `chipSpokenText`.
     public var chipText: String? {
-        if let g = weightGain, g > 0 { return "+\(CoachEngine.fmt(g)) LB" }
-        if let r = repGain, r > 0 { return "+\(r) REP\(r == 1 ? "" : "S")" }
+        if let g = weightGain, g > 0 { return "+\(CoachEngine.fmt(g)) lb" }
+        if let r = repGain, r > 0 { return "+\(r) rep\(r == 1 ? "" : "s")" }
         return nil
     }
 

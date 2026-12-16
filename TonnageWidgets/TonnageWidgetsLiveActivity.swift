@@ -24,10 +24,8 @@ struct TonnageWidgetsLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("RESTING")
+                        Text("Resting")
                             .font(DSFont.caption)
-                            .textCase(.uppercase)
-                            .kerning(0.9)
                             .foregroundStyle(Color.accent)
                         Text(context.state.exerciseName)
                             .font(DSFont.title)
@@ -84,10 +82,8 @@ private struct LockScreenRestView: View {
                 .frame(width: 44, height: 44)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("RESTING")
+                    Text("Resting")
                         .font(DSFont.caption)
-                        .textCase(.uppercase)
-                        .kerning(0.9)
                         .foregroundStyle(Color.accent)
                     Text(state.exerciseName)
                         .font(DSFont.title)

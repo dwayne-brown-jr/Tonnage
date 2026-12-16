@@ -22,7 +22,7 @@ struct ProfileSetupView: View {
                             RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
                                 .fill(Color.accent.opacity(0.14))
                             Image(systemName: "person.fill")
-                                .font(.system(size: 28, weight: .bold))
+                                .font(.system(.title, weight: .bold))
                                 .foregroundStyle(Color.accent)
                         }
                         .frame(width: 64, height: 64)

@@ -76,8 +76,6 @@ public struct MuscleMapView: View {
             if showsCaptions {
                 Text(caption)
                     .font(.system(.caption2, design: .monospaced, weight: .semibold))
-                    .textCase(.uppercase)
-                    .kerning(1.2)
                     .foregroundStyle(Color.textTertiary)
             }
         }

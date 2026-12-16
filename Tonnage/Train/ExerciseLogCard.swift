@@ -90,11 +90,11 @@ struct ExerciseLogCard: View {
         HStack(alignment: .center, spacing: DS.Spacing.xs) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: DS.Spacing.xs) {
-                    if exercise.isCompound { tag("COMPOUND") }
-                    if exercise.isCardio { tag("CARDIO") }
+                    if exercise.isCompound { tag("Compound") }
+                    if exercise.isCardio { tag("Cardio") }
                     if (exercise.supersetWithNext && store.nextExercise(after: exercise) != nil)
                         || store.isSupersetContinuation(exercise) {
-                        tag("SUPERSET")
+                        tag("Superset")
                     }
                     if let p = progress, let chip = p.chipText {
                         progressChip(chip, spoken: p.chipSpokenText ?? chip)
@@ -113,7 +113,7 @@ struct ExerciseLogCard: View {
             iconButton("info.circle") { showingDirections = true }
             actionsMenu
             Image(systemName: "chevron.down")
-                .font(.system(size: 13, weight: .bold))
+                .font(.system(.footnote, weight: .bold))
                 .foregroundStyle(Color.textTertiary)
                 .rotationEffect(.degrees(isExpanded ? 0 : -90))
                 .padding(.leading, 2)
@@ -158,7 +158,7 @@ struct ExerciseLogCard: View {
             Button(role: .destructive) { confirmRemove = true } label: { Label("Remove", systemImage: "trash") }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(.body, weight: .bold))
                 .foregroundStyle(Color.textSecondary)
                 .frame(width: 40, height: 44)
                 .contentShape(Rectangle())
@@ -168,7 +168,7 @@ struct ExerciseLogCard: View {
     private func iconButton(_ systemName: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(.body, weight: .semibold))
                 .foregroundStyle(Color.textSecondary)
                 .frame(width: 40, height: 44)
                 .contentShape(Rectangle())
@@ -192,23 +192,24 @@ struct ExerciseLogCard: View {
     /// This block's week-by-week top sets (nil for cardio and timed holds).
     private var progress: BlockProgress? { store.blockProgress(for: exercise) }
 
-    /// "+15 LB": a solid light chip so this block's gain reads at a glance, apart from the
-    /// orange category tags beside it.
+    /// "+15 lb": a neutral bordered chip so this block's gain reads at a glance, apart from the
+    /// green category tags beside it.
     private func progressChip(_ text: String, spoken: String) -> some View {
         HStack(spacing: 3) {
-            Image(systemName: "arrow.up.right").font(.system(size: 8, weight: .black))
-            Text(text).font(.system(size: 9, weight: .heavy)).kerning(0.6)
+            Image(systemName: "arrow.up.right").font(.system(.caption2, weight: .bold))
+            Text(text).font(.system(.caption2, weight: .semibold))
         }
-        .foregroundStyle(Color.surface)
+        .foregroundStyle(Color.textPrimary)
         .padding(.horizontal, 7)
         .padding(.vertical, 2)
-        .background(Color.textPrimary, in: Capsule())
+        .background(Color.surfaceElevated2, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         .lineLimit(1)
         .fixedSize()
         .accessibilityLabel(spoken)
     }
 
-    /// The block so far: one bar per week for this exercise's top set, this week in orange.
+    /// The block so far: one bar per week for this exercise's top set, this week in green.
     /// Empty weeks keep their slot so W1–W5 always line up.
     private func weekBars(_ p: BlockProgress) -> some View {
         HStack(alignment: .bottom, spacing: DS.Spacing.xs) {
@@ -217,7 +218,7 @@ struct ExerciseLogCard: View {
                 VStack(spacing: 4) {
                     if let weight = w.weight {
                         Text(weight > 0 ? CoachEngine.fmt(weight) : "\(w.reps ?? 0)r")
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .font(.system(.caption2, design: .monospaced, weight: .bold))
                             .foregroundStyle(isCurrent ? Color.textPrimary : Color.textTertiary)
                             .lineLimit(1).minimumScaleFactor(0.7)
                     }
@@ -226,7 +227,7 @@ struct ExerciseLogCard: View {
                               : (w.weight == nil ? Color.surfaceElevated2.opacity(0.5) : Color.surfaceElevated2))
                         .frame(height: max(6, 40 * p.barFraction(w)))
                     Text("W\(w.week)")
-                        .font(.system(size: 9, weight: .heavy)).kerning(0.6)
+                        .font(.system(.caption2, weight: .semibold))
                         .foregroundStyle(isCurrent ? Color.textPrimary : Color.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
@@ -242,8 +243,7 @@ struct ExerciseLogCard: View {
 
     private func tag(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 9, weight: .heavy))
-            .kerning(0.8)
+            .font(.system(.caption2, weight: .semibold))
             .foregroundStyle(Color.accent)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -331,11 +331,11 @@ struct ExerciseLogCard: View {
     private var loggingTipBanner: some View {
         HStack(alignment: .top, spacing: DS.Spacing.sm) {
             Image(systemName: "lightbulb.fill")
-                .font(.system(size: 13, weight: .bold)).foregroundStyle(Color.accent)
+                .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.accent)
             VStack(alignment: .leading, spacing: 3) {
                 Text("How logging works")
                     .font(.system(.caption, weight: .bold)).foregroundStyle(Color.textPrimary)
-                Text("Tap **LEFT** to log reps in reserve — it powers next week's call. Tap a cue or a **LAST WK** line to auto-fill a set. Long-press a set to mark a warm-up or delete it.")
+                Text("Tap **Left** to log reps in reserve — it powers next week's call. Tap a cue or a **Last wk** line to auto-fill a set. Long-press a set to mark a warm-up or delete it.")
                     .font(.system(.caption2)).foregroundStyle(Color.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -345,7 +345,7 @@ struct ExerciseLogCard: View {
                 Haptics.selection()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold)).foregroundStyle(Color.textTertiary)
+                    .font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
                     .padding(4).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -355,64 +355,14 @@ struct ExerciseLogCard: View {
     }
 
     private func toggleComplete(_ set: LoggedSet) {
-        // Is this the FIRST working set being completed on this workout? If so, the session
-        // shell was dated when it was first opened (could be a different day than you actually
-        // train). Re-anchor the workout to NOW so the Last 7 Days strip, "days lifted," and the
-        // Apple Health workout time all reflect the real training day — not a preview tap.
-        // Skip this if the user backdated the workout (date isn't today) — then it's intentional.
-        let isFirstCompletion = !set.completed && !set.isWarmup
-            && (exercise.workout?.completedSetCount ?? 0) == 0
-        withAnimation(DS.spring) { set.completed.toggle() }
-        if set.completed {
-            set.timestamp = .now   // when it was done — the session's real length for Health
-            Haptics.success()
-            if isFirstCompletion, let workout = exercise.workout,
-               Calendar.current.isDateInToday(workout.date) {
-                workout.date = .now
-            }
-            // First working set of the day = the session is live. Tell Fuel so it can
-            // shift today's macros (idempotent — later sets don't move the timestamp).
-            if isFirstCompletion, let workout = exercise.workout, workout.dayType == .lift {
-                FuelBridge.markSessionStarted(sessionName: workout.sessionName)
-            }
-            if !exercise.isCardio && !set.isWarmup {
-                if hasPendingDropSet(after: set) {
-                    // A drop set follows immediately — strip weight and go, no rest.
-                } else if exercise.supersetWithNext, let partner = store.nextExercise(after: exercise) {
-                    // Mid-superset: no rest — go straight to the partner movement.
-                    withAnimation(DS.spring) { expandedID = partner.persistentModelID }
-                } else {
-                    // Warm-ups don't trigger the rest timer; superset chains rest here, at the end.
-                    restTimer.startRest(forCompound: exercise.isCompound, label: exercise.name)
-                    let head = store.supersetHead(of: exercise)
-                    if head !== exercise && !head.isFullyLogged {
-                        // Round done — swing the focus back to the top of the chain.
-                        withAnimation(DS.spring) { expandedID = head.persistentModelID }
-                    }
-                }
-            }
-            carryForward(from: set)
-            store.checkForPR(set, exercise: exercise)   // lifetime PR? celebrate in the moment
-        } else {
-            Haptics.impact(.rigid)
-        }
-        store.save()
-    }
-
-    /// Seeds the next set with what you just lifted. Prescribed sets are all created up front
-    /// from the Coach's Call, so with no history to draw on they start at 0 and you'd retype
-    /// the same load every set — worst on a first-ever session, which has no history at all.
-    /// Only fills sets still sitting at the untouched default, so it never overwrites your own
-    /// entry, a warm-up ramp, a drop set's reduced load, or a cue you tapped.
-    private func carryForward(from set: LoggedSet) {
-        guard !exercise.isCardio, !set.isWarmup, set.weight > 0 else { return }
-        let ordered = exercise.orderedSets
-        guard let i = ordered.firstIndex(where: { $0 === set }) else { return }
-        for next in ordered[(i + 1)...] where !next.isWarmup {
-            guard !next.completed, next.weight == 0 else { return }   // stop at the first set already set up
-            next.weight = set.weight
-            if next.reps == 0 { next.reps = set.reps }
-            return
+        switch store.toggleComplete(set, in: exercise, restTimer: restTimer) {
+        case .supersetPartner(let partner):
+            withAnimation(DS.spring) { expandedID = partner.persistentModelID }
+        case .rest(let refocus?):
+            // Round done — swing the focus back to the top of the chain.
+            withAnimation(DS.spring) { expandedID = refocus.persistentModelID }
+        case .rest(nil), .carryOn, .uncompleted:
+            break
         }
     }
 
@@ -423,12 +373,6 @@ struct ExerciseLogCard: View {
     }
 
     /// Is the set right after this one an incomplete drop set? (Then rest waits.)
-    private func hasPendingDropSet(after set: LoggedSet) -> Bool {
-        let sets = exercise.orderedSets
-        guard let i = sets.firstIndex(where: { $0 === set }), i + 1 < sets.count else { return false }
-        return sets[i + 1].isDropSet && !sets[i + 1].completed
-    }
-
     /// "W" for warm-ups, "D" for drop sets; working sets number 1, 2, 3… ignoring both
     /// (a drop set belongs to the set above it: "1, D, 2").
     private func setLabel(_ set: LoggedSet, at index: Int) -> String {
@@ -502,7 +446,7 @@ struct ExerciseLogCard: View {
             Haptics.impact(.light)
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: cueIcon(cue.direction)).font(.system(size: 11, weight: .black))
+                Image(systemName: cueIcon(cue.direction)).font(.system(.caption2, weight: .bold))
                 Text(cue.label).font(.system(.caption, weight: .bold))
                 if canApply {
                     Text("· tap → \(CoachEngine.fmt(targetWeight)) lb")
@@ -544,11 +488,11 @@ struct ExerciseLogCard: View {
     private func coachsCallBanner(_ call: CoachsCall) -> some View {
         HStack(alignment: .top, spacing: DS.Spacing.sm) {
             Image(systemName: emphasisIcon(call.emphasis))
-                .font(.system(size: 15, weight: .bold))
+                .font(.system(.subheadline, weight: .bold))
                 .foregroundStyle(Color.accent)
                 .symbolRenderingMode(.hierarchical)
             VStack(alignment: .leading, spacing: 2) {
-                Text("COACH'S CALL").dsLabel()
+                Text("Coach's call").dsLabel()
                 Text(call.headline)
                     .font(.system(.subheadline, weight: .medium))
                     .foregroundStyle(Color.textPrimary)
@@ -566,7 +510,7 @@ struct ExerciseLogCard: View {
 
     private func lastWeekLine(_ last: LastTopSet) -> some View {
         HStack(spacing: DS.Spacing.xs) {
-            Text("LAST WK").dsLabel()
+            Text("Last wk").dsLabel()
             Text("\(CoachEngine.fmt(last.weight)) × \(last.reps)")
                 .font(DSFont.numberSm)
                 .foregroundStyle(Color.textSecondary)

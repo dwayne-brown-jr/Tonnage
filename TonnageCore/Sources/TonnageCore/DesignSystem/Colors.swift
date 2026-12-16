@@ -1,45 +1,47 @@
 import SwiftUI
 
-/// Semantic, dark-only palette. Raw hex lives ONLY in this file — views reference
-/// names (`.surface`, `.accent`, …), never literals.
-///
-/// The surface ladder is tuned so adjacent steps clear ~1.3:1 contrast, the floor at
-/// which a surface change is perceptible. The previous ramp sat at 1.09–1.14:1 and
-/// read as one flat sheet.
+/// Semantic, dark-only palette: a near-black page, soft charcoal cards with thin
+/// borders, and one electric "volt" lime accent for the primary action and the
+/// number that matters. Coral (`danger`) doubles as the heart-rate colour. Raw hex lives ONLY in this file — views
+/// reference names (`.surface`, `.accent`, …), never literals.
 public extension Color {
 
-    /// Base app background — near-black, not pure black (reads as surface, not void).
-    static let surface          = Color(hex: 0x0C0C0F)
-    /// One step up — cards, rows. 1.30:1 vs `surface`.
-    static let surfaceElevated  = Color(hex: 0x26262B)
-    /// Two steps up — controls, nested panels, pressed states. 1.33:1 vs `surfaceElevated`.
-    static let surfaceElevated2 = Color(hex: 0x3A3A41)
+    /// Base app background (#0A0A0A).
+    static let surface          = Color(hex: 0x0A0A0A)
+    /// One step up — cards, rows. Always paired with a `hairline` border.
+    static let surfaceElevated  = Color(hex: 0x171717)
+    /// Two steps up — controls, nested panels, pressed states.
+    static let surfaceElevated2 = Color(hex: 0x242424)
 
-    /// 17.90:1 on `surface`, 10.34:1 on `surfaceElevated2`.
-    static let textPrimary      = Color(hex: 0xF5F5F4)
-    /// Lifted from #9A9A9F. 4.94:1 on `surfaceElevated2` — clears AA for normal
-    /// text on every surface in the ladder.
-    static let textSecondary    = Color(hex: 0xABABB2)
-    /// Lifted from #636368, which failed AA everywhere (3.27:1 at best). Now
-    /// 6.01:1 on `surface` and 4.63:1 on `surfaceElevated`.
-    /// NOT AA-normal on `surfaceElevated2` (3.47:1) — use `textSecondary` for small
+    /// 15.9:1 on `surface`, 12.2:1 on `surfaceElevated2`.
+    static let textPrimary      = Color(hex: 0xF5F5F5)
+    /// 9.0:1 on `surface`, 6.9:1 on `surfaceElevated2` — AA for normal text everywhere.
+    static let textSecondary    = Color(hex: 0xB4B4B4)
+    /// 5.3:1 on `surface`, 4.9:1 on `surfaceElevated`.
+    /// NOT AA-normal on `surfaceElevated2` (4.1:1) — use `textSecondary` for small
     /// text sitting on the top surface.
-    static let textTertiary     = Color(hex: 0x8E8E96)
+    static let textTertiary     = Color(hex: 0x898989)
 
-    /// Hot-orange signature accent (#FF4500). 5.68:1 on `surface`, 4.38:1 on
-    /// `surfaceElevated`, 3.28:1 on `surfaceElevated2` (large text / icons only).
-    static let accent           = Color(hex: 0xFF4500)
-    /// Foreground placed ON an accent fill. Warm near-black at 5.60:1.
-    /// NEVER white — white on this orange is 3.44:1 and fails AA.
-    static let onAccent         = Color(hex: 0x140D08)
+    /// Volt lime (#D4FF3A). ~17:1 on `surface`.
+    /// Used sparingly: primary actions, selection, the one number that matters.
+    static let accent           = Color(hex: 0xD4FF3A)
+    /// Foreground placed ON an accent fill: near-black.
+    /// NEVER white — white on volt is ~1.2:1 and unreadable.
+    static let onAccent         = Color(hex: 0x0B0D05)
 
-    /// Hairline strokes / dividers. Was 0.08, which was invisible on the old ramp.
-    static let hairline         = Color.white.opacity(0.14)
+    /// Borders / dividers. Resolves to ~#2A2A2A on `surface` and ~#333 on cards.
+    static let hairline         = Color.white.opacity(0.10)
 
-    /// 8.81:1 on `surface`, 5.09:1 on `surfaceElevated2`.
-    static let success          = Color(hex: 0x35C75A)
-    /// 5.73:1 on `surface`, 3.31:1 on `surfaceElevated2` (large text / icons only).
-    static let danger           = Color(hex: 0xFF453A)
+    /// "Good" status. Deliberately the SAME colour as `accent` (the brand colour is
+    /// the success colour) — so never use success vs accent to tell
+    /// two states apart; use `warning`, `danger` or `info` for the other state.
+    static let success          = Color(hex: 0xD4FF3A)
+    /// Caution / "watch this" status — orange, clearly apart from the lime accent.
+    static let warning          = Color(hex: 0xFF9F0A)
+    /// 5.5:1 on `surface`, 4.2:1 on `surfaceElevated2` (large text / icons only).
+    static let danger           = Color(hex: 0xFF5A4F)
+    /// Second data colour for charts that need a series next to the accent. 6.9:1 on `surface`.
+    static let info             = Color(hex: 0x6E9BF5)
 }
 
 extension Color {

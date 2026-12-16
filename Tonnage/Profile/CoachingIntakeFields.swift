@@ -29,16 +29,16 @@ struct CoachingIntakeFields: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            field("STARTING POINT", hint: "Where you're starting shapes the whole plan — pick the closest.") {
+            field("Starting point", hint: "Where you're starting shapes the whole plan — pick the closest.") {
                 startingPointPicker
             }
-            field("WHAT DO YOU WANT TO BRING UP?", hint: "Your coach adds extra volume here. Pick any that apply.") {
+            field("What do you want to bring up?", hint: "Your coach adds extra volume here. Pick any that apply.") {
                 focusChips
             }
-            field("TRAINING DAYS / WEEK", hint: "Helps pick the right split.") {
+            field("Training days / week", hint: "Helps pick the right split.") {
                 daysChips
             }
-            field("EQUIPMENT", hint: "Keeps exercise picks realistic for where you train.") {
+            field("Equipment", hint: "Keeps exercise picks realistic for where you train.") {
                 envChips
             }
         }
@@ -72,7 +72,7 @@ struct CoachingIntakeFields: View {
                 } label: {
                     HStack(alignment: .top, spacing: DS.Spacing.sm) {
                         Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(.callout, weight: .semibold))
                             .foregroundStyle(isSelected ? Color.accent : Color.textTertiary)
                             .padding(.top, 1)
                         VStack(alignment: .leading, spacing: 2) {

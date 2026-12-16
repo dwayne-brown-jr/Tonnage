@@ -33,6 +33,8 @@ struct DataView: View {
     private var names: [String] { Analytics.loggedExerciseNames(scoped) }
     private var volume: [Analytics.WeekVolume] { Analytics.weeklyVolume(scoped) }
     private var hasData: Bool { Analytics.totalSets(scoped) > 0 }
+    /// Sets per day across every block — the month cards are calendar-scoped, not block-scoped.
+    private var monthSets: [Date: Int] { TrainingCalendar.setsByDay(workouts) }
     private var muscleWeek: Int? { Analytics.latestLoggedWeek(scoped) }
     private var weekSummary: Analytics.WeekSummary? { muscleWeek.map { Analytics.weekSummary(scoped, week: $0) } }
     private var weeklyPRs: [PRMoment] {
@@ -67,6 +69,11 @@ struct DataView: View {
                                     .padding(.horizontal, -DS.Spacing.screen)
                             }
                         }
+                        if monthSets.values.contains(where: { $0 > 0 }) {
+                            ProgressSection(workouts: workouts) { day in
+                                detailDay = DayRef(date: day)
+                            }
+                        }
                         if hasRecentDays { weekStripCard }
                         if hasData {
                             weeklyCard
@@ -80,7 +87,7 @@ struct DataView: View {
                         } else {
                             EmptyStateView(systemImage: "chart.line.uptrend.xyaxis",
                                            title: "No Data Yet",
-                                           message: "Log a few sets in TRAIN and your progression shows up here.")
+                                           message: "Log a few sets in Train and your progression shows up here.")
                                 .frame(minHeight: 360)
                         }
                         bodyNavCard
@@ -132,7 +139,7 @@ struct DataView: View {
             HStack(spacing: 0) {
                 Text("Last 7 Days").dsLabel()
                 InfoPopoverButton(title: "Last 7 Days",
-                    message: "Your week at a glance — Lift, Active Rest, Full Rest, or Cardio per day. Rest days you log in TRAIN show up here, and a long run without a full rest will nudge you to take one.")
+                    message: "Your week at a glance — Lift, Active Rest, Full Rest, or Cardio per day. Rest days you log in Train show up here, and a long run without a full rest will nudge you to take one.")
             }
             HStack(spacing: DS.Spacing.xs) {
                 ForEach(last7Days, id: \.self) { day in
@@ -165,7 +172,7 @@ struct DataView: View {
                     .fill(status == .lift ? Color.accent.opacity(0.18) : Color.surfaceElevated2)
                     .overlay(Circle().strokeBorder(isToday ? Color.accent : Color.clear, lineWidth: 1.5))
                 Image(systemName: dayIcon(status))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(.subheadline, weight: .semibold))
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(dayTint(status))
             }
@@ -226,7 +233,7 @@ struct DataView: View {
             }
         } label: {
             Image(systemName: "square.and.arrow.up")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(Color.textSecondary)
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(Color.surfaceElevated2))
@@ -253,7 +260,7 @@ struct DataView: View {
 
     // MARK: Header
 
-    private var header: some View { TonnageHeader("DATA") { shareMenu } }
+    private var header: some View { TonnageHeader("Data") { shareMenu } }
 
     // MARK: Summary
 
@@ -263,13 +270,13 @@ struct DataView: View {
     /// number in orange — the one accent on the screen's most important fact.
     private var headline: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("BLOCK \(String(format: "%02d", currentBlock)):")
-                .font(.system(size: 34, weight: .heavy).width(.condensed))
+            Text("Block \(String(format: "%02d", currentBlock)):")
+                .font(.system(.largeTitle, weight: .semibold))
                 .foregroundStyle(Color.textPrimary)
             (Text(Analytics.totalVolume(scoped).formatted(.number.precision(.fractionLength(0))))
                 .foregroundStyle(Color.accent)
-             + Text(" LB MOVED").foregroundStyle(Color.textPrimary))
-                .font(.system(size: 34, weight: .heavy).width(.condensed).monospacedDigit())
+             + Text(" lb moved").foregroundStyle(Color.textPrimary))
+                .font(.system(.largeTitle, weight: .semibold).monospacedDigit())
                 .lineLimit(1).minimumScaleFactor(0.6)
             Text(headlineDetail)
                 .font(.system(.footnote, weight: .medium))
@@ -301,10 +308,10 @@ struct DataView: View {
         var items = gains.map { g -> String in
             var name = g.name
             if name.hasPrefix("Barbell ") { name.removeFirst("Barbell ".count) }
-            return "\(name.uppercased()) +\(CoachEngine.fmt(g.gainLb)) LB"
+            return "\(name) +\(CoachEngine.fmt(g.gainLb)) lb"
         }
-        if !blockPRs.isEmpty { items.append("\(blockPRs.count) PR\(blockPRs.count == 1 ? "" : "S")") }
-        if sessionsPerWeek > 0 { items.append("\(adherence.sessionsCompleted)/\(adherence.sessionsPlanned) SESSIONS") }
+        if !blockPRs.isEmpty { items.append("\(blockPRs.count) PR\(blockPRs.count == 1 ? "" : "s")") }
+        if sessionsPerWeek > 0 { items.append("\(adherence.sessionsCompleted)/\(adherence.sessionsPlanned) sessions") }
         return items
     }
 
@@ -323,25 +330,32 @@ struct DataView: View {
                           detail: best.map { "\($0.exerciseName) \(CoachEngine.fmt($0.weight))×\($0.reps)" } ?? "This block")
             highlightTile("flame.fill",
                           title: "\(streak)-day streak",
-                          detail: FatigueEngine.recommendsRest(streak) ? "Time for a full rest day" : "Without a full rest")
+                          detail: FatigueEngine.recommendsRest(streak) ? "Time for a full rest day" : "Without a full rest",
+                          progress: Double(streak) / Double(FatigueEngine.restNudgeThreshold),
+                          tint: FatigueEngine.recommendsRest(streak) ? .warning : .accent)
             if sessionsPerWeek > 0 {
                 highlightTile("target",
                               title: "\(Int((adherence.completionPct * 100).rounded()))% adherence",
-                              detail: "\(adherence.sessionsCompleted) of \(adherence.sessionsPlanned) sessions")
+                              detail: "\(adherence.sessionsCompleted) of \(adherence.sessionsPlanned) sessions",
+                              progress: adherence.completionPct)
             }
             if let top = topMuscle, let group = top.group {
                 highlightTile("chart.bar.fill",
                               title: "\(group.label) leads",
-                              detail: "\(top.sets) hard sets this week")
+                              detail: "\(top.sets) hard sets this week",
+                              progress: Double(top.sets) / Double(Analytics.weeklySetsMAV),
+                              tint: top.sets > Analytics.weeklySetsMAV ? .warning : .accent)
             }
         }
     }
 
-    private func highlightTile(_ symbol: String, title: String, detail: String) -> some View {
+    /// `progress` (0…1) draws a meter along the tile's foot so the stat reads at a glance.
+    private func highlightTile(_ symbol: String, title: String, detail: String,
+                               progress: Double? = nil, tint: Color = .accent) -> some View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Color.accent)
+                .font(.system(.subheadline, weight: .bold))
+                .foregroundStyle(tint)
                 .frame(width: 32, height: 32)
                 .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
@@ -354,6 +368,17 @@ struct DataView: View {
                     .foregroundStyle(Color.textTertiary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if let progress {
+                Spacer(minLength: 0)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.10))
+                        Capsule().fill(tint).frame(width: geo.size.width * min(1, max(0.03, progress)))
+                    }
+                }
+                .frame(height: 5)
+                .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
@@ -369,7 +394,7 @@ struct DataView: View {
             Text(value).font(DSFont.numberXL).monospacedDigit()
                 .foregroundStyle(accent ? Color.accent : Color.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.5)
-            Text(label).font(.system(.caption2, weight: .semibold)).textCase(.uppercase).kerning(0.6)
+            Text(label).font(.system(.caption2, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -495,7 +520,7 @@ struct DataView: View {
     private func prRow(_ pr: PRMoment) -> some View {
         HStack(alignment: .center, spacing: DS.Spacing.md) {
             Image(systemName: "arrow.up.right.circle.fill")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(.title3, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.accent)
             VStack(alignment: .leading, spacing: 2) {
@@ -532,7 +557,7 @@ struct DataView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text("Sets per Muscle").dsLabel()
                         InfoPopoverButton(title: "Sets per Muscle",
-                            message: "Hard working sets per muscle this week. For growth, target ~10–20 per muscle weekly — the shaded green zone. Gray = under, orange = over.")
+                            message: "Hard working sets per muscle this week. For growth, target ~10–20 per muscle weekly — the shaded zone. Gray = under, orange = over.")
                         Spacer()
                         Text("Week \(wk)")
                             .font(.system(.caption2, weight: .semibold)).foregroundStyle(Color.textTertiary)
@@ -606,11 +631,11 @@ struct DataView: View {
         return "above the productive range"
     }
 
-    /// Under the minimum effective volume → muted; in the 10–20 range → green; over → orange.
+    /// Under the minimum effective volume → muted; in the 10–20 range → green; over → amber.
     private func volumeColor(_ sets: Int) -> Color {
         if sets < Analytics.weeklySetsMEV { return Color.textSecondary }
         if sets <= Analytics.weeklySetsMAV { return Color.success }
-        return Color.accent
+        return Color.warning
     }
 
     // MARK: Weekly volume
@@ -728,7 +753,7 @@ struct DataView: View {
                 if let projection {
                     HStack(spacing: DS.Spacing.xs) {
                         Image(systemName: "chart.line.uptrend.xyaxis")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.system(.caption2, weight: .bold))
                         Text("On trend: ~\(CoachEngine.fmt(projection.value.rounded())) \(progressionMetric == .e1RM ? "e1RM" : "lb") by W\(projection.week)")
                             .font(.system(.caption2, weight: .semibold))
                     }
@@ -763,7 +788,7 @@ struct DataView: View {
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(Color.textPrimary)
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(.caption2, weight: .bold))
                     .foregroundStyle(Color.textTertiary)
             }
             .padding(.horizontal, DS.Spacing.md)
@@ -820,9 +845,8 @@ struct DataView: View {
                     .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(Color.textPrimary)
                 Spacer()
-                Text(r.level.label.uppercased())
-                    .font(.system(size: 10, weight: .heavy))
-                    .kerning(0.8)
+                Text(r.level.label)
+                    .font(.system(.caption2, weight: .semibold))
                     .foregroundStyle(r.level >= .advanced ? Color.onAccent : Color.textSecondary)
                     .padding(.horizontal, DS.Spacing.sm).padding(.vertical, 3)
                     .background(Capsule().fill(r.level >= .advanced ? Color.accent : Color.surfaceElevated2))
@@ -930,7 +954,7 @@ struct DataView: View {
     private func placeholder(icon: String, text: String) -> some View {
         VStack(spacing: DS.Spacing.sm) {
             Image(systemName: icon)
-                .font(.system(size: 30, weight: .semibold))
+                .font(.system(.largeTitle, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.textTertiary)
             Text(text).font(DSFont.caption).foregroundStyle(Color.textSecondary).multilineTextAlignment(.center)
@@ -947,7 +971,7 @@ struct DataView: View {
         } label: {
             HStack(spacing: DS.Spacing.md) {
                 Image(systemName: "ruler.fill")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(.title3, weight: .semibold))
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Color.accent)
                 VStack(alignment: .leading, spacing: 2) {
@@ -958,7 +982,7 @@ struct DataView: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .bold)).foregroundStyle(Color.textTertiary)
+                    .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
             }
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1071,7 +1095,7 @@ private struct WorkoutPickerSheet: View {
                 Text("\(Int(w.totalVolume).formatted()) lb")
                     .font(DSFont.numberSm).monospacedDigit().foregroundStyle(Color.textSecondary)
                 Image(systemName: "square.and.arrow.up")
-                    .font(.system(size: 13, weight: .bold)).foregroundStyle(Color.accent)
+                    .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.accent)
             }
             .padding(DS.Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)

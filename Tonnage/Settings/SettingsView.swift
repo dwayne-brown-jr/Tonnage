@@ -153,7 +153,7 @@ struct SettingsView: View {
         return card {
             HStack(spacing: DS.Spacing.md) {
                 Image(systemName: on ? "checkmark.icloud.fill" : (checking ? "icloud" : "icloud.slash"))
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(.title3, weight: .semibold))
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(on ? Color.success : Color.textTertiary)
                     .frame(width: 28)
@@ -263,7 +263,7 @@ struct SettingsView: View {
         Haptics.success()
     }
 
-    private var header: some View { TonnageHeader("SETTINGS") }
+    private var header: some View { TonnageHeader("Settings") }
 
     // MARK: AI Coach
 
@@ -443,8 +443,8 @@ struct SettingsView: View {
         switch oura.status {
         case .connected:          return ("Connected", Color.success)
         case .disconnected:       return ("Off", Color.textSecondary)
-        case .needsReconnect:     return ("Reconnect", Color.accent)
-        case .membershipRequired: return ("Membership needed", Color.accent)
+        case .needsReconnect:     return ("Reconnect", Color.warning)
+        case .membershipRequired: return ("Membership needed", Color.warning)
         }
     }
 
@@ -530,7 +530,7 @@ struct SettingsView: View {
                 Text(value).font(DSFont.number).foregroundStyle(Color.textPrimary)
                 Text(unit).font(.system(.caption2)).foregroundStyle(Color.textTertiary)
             }
-            Text(label).font(.system(.caption2, weight: .semibold)).textCase(.uppercase).foregroundStyle(Color.textTertiary)
+            Text(label).font(.system(.caption2, weight: .semibold)).foregroundStyle(Color.textTertiary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -696,7 +696,7 @@ struct SettingsView: View {
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .bold)).foregroundStyle(Color.textTertiary)
+                        .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
                 }
             }
             .buttonStyle(.plain)
@@ -727,7 +727,7 @@ struct SettingsView: View {
                     Spacer()
                     Text(split.label).font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.accent)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .bold)).foregroundStyle(Color.textTertiary)
+                        .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
                 }
             }
             .buttonStyle(.plain)
@@ -749,7 +749,7 @@ struct SettingsView: View {
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .bold)).foregroundStyle(Color.textTertiary)
+                        .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
                 }
             }
             .buttonStyle(.plain)
@@ -793,7 +793,7 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
 
-            Text("Wipes logged data, then seeds 3 weeks of workouts (with warm-ups + progression) and a few cardio sessions into Block 01, and turns on demo recovery — so DATA, the Today card, per-muscle volume, PRs, progression, insights, and the share cards all populate.")
+            Text("Wipes logged data, then seeds 3 weeks of workouts (with warm-ups + progression) and a few cardio sessions into Block 01, and turns on demo recovery — so Data, the Today card, per-muscle volume, PRs, progression, insights, and the share cards all populate.")
                 .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
         }
     }

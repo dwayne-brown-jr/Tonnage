@@ -66,7 +66,7 @@ struct ActivityDetailSheet: View {
             ZStack {
                 Circle().fill(Color.accent.opacity(0.15))
                 Image(systemName: activity.kind.systemImage)
-                    .font(.system(size: 26, weight: .semibold))
+                    .font(.system(.title, weight: .semibold))
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Color.accent)
             }
@@ -109,8 +109,8 @@ struct ActivityDetailSheet: View {
 
     private func stat(_ label: String, _ value: String, _ unit: String) -> some View {
         VStack(alignment: .leading, spacing: DS.Spacing.xs) {
-            Text(label.uppercased())
-                .font(.system(.caption2, weight: .semibold).width(.condensed))
+            Text(label)
+                .font(.system(.caption2, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
@@ -138,7 +138,7 @@ struct ActivityDetailSheet: View {
     private var importedBadge: some View {
         HStack(spacing: DS.Spacing.sm) {
             Image(systemName: "heart.fill")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(.caption, weight: .semibold))
                 .foregroundStyle(Color.accent)
             Text("Imported from Apple Health. Open the Fitness app for heart rate, elevation, and splits.")
                 .font(.system(.caption2))

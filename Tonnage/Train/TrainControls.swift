@@ -32,12 +32,12 @@ struct WeekSelector: View {
 
             let phase = WeekPhase.forWeek(week)
             HStack(spacing: DS.Spacing.xs) {
-                Text("WEEK \(week)")
-                    .font(.system(.caption, weight: .heavy).width(.condensed))
+                Text("Week \(week)")
+                    .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(Color.accent)
                 Text("·").font(.system(.caption2)).foregroundStyle(Color.textTertiary)
-                Text(phase.title)
-                    .font(.system(.caption, weight: .bold).width(.condensed))
+                Text(phase.label)
+                    .font(.system(.caption, weight: .bold))
                     .foregroundStyle(Color.textSecondary)
                 Text(phase.detail)
                     .font(.system(.caption2))
@@ -112,7 +112,7 @@ struct DayTypeToggle: View {
                 } label: {
                     HStack(spacing: DS.Spacing.xs) {
                         Image(systemName: type.systemImage)
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(.caption2, weight: .bold))
                         Text(type.title)
                             .font(.system(.caption, weight: .semibold))
                             .lineLimit(1)
@@ -124,7 +124,6 @@ struct DayTypeToggle: View {
                     .background(
                         RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
                             .fill(selected ? Color.surfaceElevated2 : Color.clear)
-                            .shadow(color: .black.opacity(selected ? 0.25 : 0), radius: 4, y: 1)
                     )
                 }
                 .buttonStyle(.plain)
@@ -174,8 +173,6 @@ struct SessionStatsBar: View {
                 .minimumScaleFactor(0.6)
             Text(label)
                 .font(.system(.caption2, weight: .semibold))
-                .textCase(.uppercase)
-                .kerning(0.6)
                 .foregroundStyle(Color.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

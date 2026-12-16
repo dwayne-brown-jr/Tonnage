@@ -65,7 +65,7 @@ struct TonnageWidgetView: View {
     }
 
     private var blockWeek: String {
-        "BLOCK \(String(format: "%02d", snapshot.block)) · W\(snapshot.week)"
+        "Block \(String(format: "%02d", snapshot.block)) · W\(snapshot.week)"
     }
 
     // MARK: Small
@@ -98,9 +98,8 @@ struct TonnageWidgetView: View {
                     .font(DSFont.caption)
                     .foregroundStyle(Color.textSecondary)
             }
-            Text("THIS WEEK")
+            Text("This week")
                 .font(.system(.caption2, weight: .semibold))
-                .kerning(0.8)
                 .foregroundStyle(Color.textTertiary)
         }
     }
@@ -127,8 +126,8 @@ struct TonnageWidgetView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(spacing: DS.Spacing.sm) {
-                stat(WidgetFormat.int(snapshot.weekSets), "SETS", accent: false)
-                stat(WidgetFormat.int(snapshot.weekReps), "REPS", accent: false)
+                stat(WidgetFormat.int(snapshot.weekSets), "Sets", accent: false)
+                stat(WidgetFormat.int(snapshot.weekReps), "Reps", accent: false)
                 stat(WidgetFormat.volume(snapshot.weekVolume), "LB", accent: true)
             }
             .frame(width: 96)
@@ -144,7 +143,6 @@ struct TonnageWidgetView: View {
                 .minimumScaleFactor(0.6)
             Text(label)
                 .font(.system(.caption2, weight: .semibold))
-                .kerning(0.8)
                 .foregroundStyle(Color.textTertiary)
         }
         .frame(maxWidth: .infinity)

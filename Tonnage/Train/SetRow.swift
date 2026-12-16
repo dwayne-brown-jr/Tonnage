@@ -90,9 +90,9 @@ struct SetRow: View {
     private var amrapLine: some View {
         HStack(spacing: 4) {
             Image(systemName: "bolt.fill")
-                .font(.system(size: 9, weight: .bold))
+                .font(.system(.caption2, weight: .bold))
             Text("AMRAP — as many reps as possible")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(.caption2, weight: .semibold))
         }
         .foregroundStyle(Color.accent)
         .padding(.leading, 16 + DS.Spacing.sm)
@@ -108,9 +108,9 @@ struct SetRow: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: "note.text")
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.system(.caption2, weight: .bold))
                 Text(note)
-                    .font(.system(size: 11))
+                    .font(.system(.caption2))
                     .italic()
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -169,12 +169,12 @@ struct SetRow: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: "clock.arrow.circlepath")
-                    .font(.system(size: 9, weight: .bold))
-                Text("LAST WK \(CoachEngine.fmt(ghost.weight)) × \(ghost.reps)")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(.caption2, weight: .bold))
+                Text("Last wk \(CoachEngine.fmt(ghost.weight)) × \(ghost.reps)")
+                    .font(.system(.caption2, weight: .semibold))
                     .monospacedDigit()
                 Text("· tap to use")
-                    .font(.system(size: 11))
+                    .font(.system(.caption2))
                     .opacity(0.7)
             }
             .foregroundStyle(Color.textTertiary)
@@ -235,14 +235,13 @@ private struct CompleteButton: View {
                 Circle().fill(completed ? Color.accent : Color.surfaceElevated2)
                 Circle().strokeBorder(completed ? Color.clear : Color.textTertiary, lineWidth: 1.5)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 15, weight: .black))
+                    .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(Color.onAccent)
                     .opacity(completed ? 1 : 0)
                     .scaleEffect(completed ? 1 : 0.5)
             }
             .frame(width: 34, height: 34)
             .scaleEffect(completed ? 1.0 : 0.94)
-            .shadow(color: completed ? Color.accent.opacity(0.5) : .clear, radius: 8, y: 2)
             .symbolEffect(.bounce, value: completed)
             .frame(width: 44, height: 44)        // ≥44pt tap target (HIG / sweaty fingers)
             .contentShape(Rectangle())
@@ -301,7 +300,7 @@ private struct RPEChip: View {
                     .foregroundStyle(rpe == nil ? Color.textSecondary : Color.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text("LEFT")
+                Text("Left")
                     .font(.system(.caption2, weight: .semibold))
                     .foregroundStyle(Color.textSecondary)
                     .lineLimit(1)

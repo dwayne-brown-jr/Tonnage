@@ -15,6 +15,7 @@ struct WorkoutPlayerView: View {
     @Environment(RestTimer.self) private var restTimer
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var allWorkouts: [LoggedWorkout]
 
     /// The exercise on screen. Nil follows the first one with a set still to do.
@@ -55,6 +56,7 @@ struct WorkoutPlayerView: View {
         .animation(DS.spring, value: showComplete)
         .animation(DS.spring, value: restTimer.phase == .running)
         .onAppear { if startAtSummary { showComplete = true } }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .preferredColorScheme(.dark)
     }
 
@@ -86,12 +88,17 @@ struct WorkoutPlayerView: View {
             } else {
                 Spacer(minLength: DS.Spacing.md)
                 if let current {
-                    // Each set slides in from the right as the last one leaves.
-                    setPanel(current)
-                        .id(currentSet?.persistentModelID ?? current.persistentModelID)
-                        .transition(reduceMotion ? .opacity : .asymmetric(
-                            insertion: .move(edge: .trailing).combined(with: .opacity),
-                            removal: .move(edge: .leading).combined(with: .opacity)))
+                    // Each set slides in from the right as the last one leaves. At the
+                    // largest text sizes the panel can outgrow the screen, so it scrolls.
+                    ViewThatFits(in: .vertical) {
+                        setPanel(current)
+                        ScrollView { setPanel(current) }
+                            .scrollIndicators(.hidden)
+                    }
+                    .id(currentSet?.persistentModelID ?? current.persistentModelID)
+                    .transition(reduceMotion ? .opacity : .asymmetric(
+                        insertion: .move(edge: .trailing).combined(with: .opacity),
+                        removal: .move(edge: .leading).combined(with: .opacity)))
                 }
                 Spacer(minLength: DS.Spacing.md)
                 if let current { transport(current) }
@@ -110,9 +117,11 @@ struct WorkoutPlayerView: View {
         }
         .overlay(alignment: .top) {
             if let pr = store.celebration {
+                // Over the top bar rather than below it, so it never covers the set or the
+                // rest countdown; it dismisses itself (or on tap) and the bar comes back.
                 PRToast(pr: pr) { store.dismissCelebration() }
-                    .padding(.horizontal, DS.Spacing.screen)
-                    .padding(.top, 64)
+                    .padding(.horizontal, DS.Spacing.sm)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // stays about the top bar's height
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
@@ -156,6 +165,8 @@ struct WorkoutPlayerView: View {
             segments
         }
         .padding(.top, DS.Spacing.sm)
+        // Fixed chrome: past this size the title, clock and Finish can't share one row.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     /// One segment per exercise, filled by how many of its sets are logged.
@@ -181,11 +192,16 @@ struct WorkoutPlayerView: View {
 
     @ViewBuilder private func setPanel(_ ex: LoggedExercise) -> some View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-            tag(currentSet == nil ? "Done" : (currentSet?.isWarmup == true ? "Warm-up" : "Work"))
+            HStack(spacing: 6) {
+                tag(kind(of: currentSet, in: ex))
+                if isInSuperset(ex) { outlineTag("Superset") }
+            }
 
             if let set = currentSet {
                 if isLoaded(ex) {
                     bigLoad(set)
+                } else if let seconds = set.durationSeconds, seconds > 0 {
+                    bigTime(seconds)
                 }
                 Text(ex.name)
                     .font(.system(.title, weight: .bold))
@@ -195,10 +211,12 @@ struct WorkoutPlayerView: View {
                 Text(setLine(set, in: ex))
                     .font(.system(.subheadline))
                     .foregroundStyle(Color.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let next = upNext(after: ex, set: set) {
                     Text("Up next · \(next)")
                         .font(.system(.footnote))
                         .foregroundStyle(Color.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 inputs(set, in: ex)
                     .padding(.top, DS.Spacing.md)
@@ -239,6 +257,18 @@ struct WorkoutPlayerView: View {
                                            : "Bodyweight for \(set.reps) reps")
     }
 
+    /// Target time for cardio and timed holds, as large as the load on a lifting set.
+    private func bigTime(_ seconds: Int) -> some View {
+        Text(WorkoutClock.string(TimeInterval(seconds)))
+            .font(.system(size: 92, weight: .bold))
+            .monospacedDigit()
+            .foregroundStyle(Color.textPrimary)
+            .contentTransition(.numericText())
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .accessibilityLabel(Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .wide)))
+    }
+
     @ViewBuilder private func inputs(_ set: LoggedSet, in ex: LoggedExercise) -> some View {
         if isLoaded(ex) {
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
@@ -248,7 +278,10 @@ struct WorkoutPlayerView: View {
                     StepperField(value: Binding(get: { Double(set.reps) }, set: { set.reps = Int($0) }),
                                  step: 1, range: 0...100, unit: "reps")
                 }
-                HStack(spacing: DS.Spacing.sm) {
+                let chipLayout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: DS.Spacing.sm))
+                    : AnyLayout(HStackLayout(spacing: DS.Spacing.sm))
+                chipLayout {
                     repsLeftMenu(set)
                     if let ghost = ghost(for: set, in: ex) {
                         Button {
@@ -272,9 +305,8 @@ struct WorkoutPlayerView: View {
                    metrics: ExerciseLibrary.metrics(for: ex.name, isCardio: ex.isCardio),
                    onToggleComplete: { log(set, in: ex) },
                    onToggleWarmup: {},
-                   onDelete: {})
-                .padding(.horizontal, DS.Spacing.sm)
-                .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                   onDelete: {},
+                   showsCompleteButton: false)
         }
     }
 
@@ -338,6 +370,7 @@ struct WorkoutPlayerView: View {
             }
         }
         .padding(.vertical, DS.Spacing.md)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)     // three columns; larger breaks words
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
             .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
@@ -348,6 +381,8 @@ struct WorkoutPlayerView: View {
             Text(label)
                 .font(.system(.caption))
                 .foregroundStyle(Color.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value)
                     .font(.system(.title3, weight: .bold))
@@ -378,6 +413,15 @@ struct WorkoutPlayerView: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Color.accent, in: Capsule())
+    }
+
+    private func outlineTag(_ text: String) -> some View {
+        Text(text.uppercased())
+            .font(.system(.caption2, weight: .heavy))
+            .foregroundStyle(Color.accent)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .overlay(Capsule().strokeBorder(Color.accent, lineWidth: 1))
     }
 
     private func chip(_ text: String, systemImage: String) -> some View {
@@ -450,6 +494,29 @@ struct WorkoutPlayerView: View {
         !ex.isCardio && !ExerciseLibrary.isTimedHold(ex.name)
     }
 
+    private func kind(of set: LoggedSet?, in ex: LoggedExercise) -> String {
+        guard let set else { return "Done" }
+        if set.isWarmup { return "Warm-up" }
+        if set.isDropSet { return "Drop set" }
+        if ex.isCardio { return "Cardio" }
+        if ExerciseLibrary.isTimedHold(ex.name) { return "Hold" }
+        return "Work"
+    }
+
+    /// The run of exercises linked by "superset with next" that `ex` belongs to.
+    private func supersetChain(of ex: LoggedExercise) -> [LoggedExercise] {
+        guard var i = exercises.firstIndex(where: { $0 === ex }) else { return [ex] }
+        while i > 0, exercises[i - 1].supersetWithNext { i -= 1 }
+        var chain = [exercises[i]]
+        while exercises[i].supersetWithNext, exercises.indices.contains(i + 1) {
+            i += 1
+            chain.append(exercises[i])
+        }
+        return chain
+    }
+
+    private func isInSuperset(_ ex: LoggedExercise) -> Bool { supersetChain(of: ex).count > 1 }
+
     private var totalSets: Int { exercises.reduce(0) { $0 + $1.orderedSets.count } }
     private var doneSets: Int { exercises.reduce(0) { $0 + $1.orderedSets.filter(\.completed).count } }
 
@@ -476,9 +543,17 @@ struct WorkoutPlayerView: View {
     }
 
     private func upNext(after ex: LoggedExercise, set: LoggedSet) -> String? {
-        let remaining = ex.orderedSets.filter { !$0.completed && $0 !== set }
-        if !remaining.isEmpty, !ex.supersetWithNext { return "\(ex.name), \(remaining.count) more" }
-        guard let i = exercises.firstIndex(where: { $0 === ex }) else { return nil }
+        func left(_ e: LoggedExercise) -> Int { e.orderedSets.filter { !$0.completed && $0 !== set }.count }
+        let chain = supersetChain(of: ex)
+        if chain.count > 1, let k = chain.firstIndex(where: { $0 === ex }) {
+            // Alternate through the pair: the next movement in the chain with work left,
+            // wrapping back to the first after the last one.
+            let order = Array(chain[(k + 1)...]) + Array(chain[...k])
+            if let next = order.first(where: { left($0) > 0 }) { return next.name }
+        } else if left(ex) > 0 {
+            return "\(ex.name), \(left(ex)) more"
+        }
+        guard let i = exercises.firstIndex(where: { $0 === (chain.last ?? ex) }) else { return nil }
         return exercises[(i + 1)...].first { !$0.isFullyLogged }?.name
     }
 

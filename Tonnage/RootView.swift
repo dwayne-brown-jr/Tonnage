@@ -86,6 +86,9 @@ struct RootView: View {
                 // A named profile, or the profile cover opens over TRAIN and blocks every tap.
                 if !ProfileStore.isComplete { UserDefaults.standard.set("UI Test", forKey: ProfileStore.Key.name) }
                 DemoData.seedTrainingData(in: modelContext)
+                if ProcessInfo.processInfo.arguments.contains("-playerFixture") {
+                    DemoData.applyPlayerFixture(in: modelContext)
+                }
                 await health.setDemoRecovery(true)
             }
 #endif

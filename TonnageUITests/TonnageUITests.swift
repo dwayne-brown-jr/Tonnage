@@ -11,9 +11,9 @@ final class TonnageUITests: XCTestCase {
 
     override func setUpWithError() throws { continueAfterFailure = false }
 
-    private func launchedApp() -> XCUIApplication {
+    private func launchedApp(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-uitesting"]
+        app.launchArguments += ["-uitesting"] + extra
         app.launch()
         return app
     }
@@ -52,6 +52,27 @@ final class TonnageUITests: XCTestCase {
         let opened = app.buttons["complete.done"].waitForExistence(timeout: 5)
             || app.buttons["player.logSet"].waitForExistence(timeout: 5)
         XCTAssertTrue(opened, "The workout player (or its summary) should open from the hero")
+    }
+
+    /// `-playerFixture` gives today's session a drop set after the first working set, a
+    /// superset pair, a timed hold and cardio. Logging the first set must land on the drop
+    /// set straight away (no rest), labelled as one.
+    @MainActor
+    func testPlayerHandlesDropSetAndSuperset() throws {
+        let app = launchedApp(["-playerFixture"])
+        let start = app.buttons["train.hero.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        start.tap()
+        let log = app.buttons["player.logSet"]
+        XCTAssertTrue(log.waitForExistence(timeout: 5))
+        log.tap()
+        XCTAssertTrue(app.staticTexts["DROP SET"].waitForExistence(timeout: 5),
+                      "The drop set should follow the first working set, tagged as a drop set")
+        XCTAssertFalse(app.buttons["rest.skip"].exists, "No rest before a drop set")
+
+        // Move to the superset pair and check the tag.
+        app.buttons["Next exercise"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["SUPERSET"].waitForExistence(timeout: 5))
     }
 
     @MainActor

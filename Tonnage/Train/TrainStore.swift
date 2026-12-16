@@ -73,6 +73,15 @@ final class TrainStore {
             w.exercises = session.orderedExercises.enumerated().map { index, t in
                 makeLoggedExercise(template: t, index: index, block: block, week: week, sessionName: session.name)
             }
+#if DEBUG
+            if DemoData.wantsDropSet,
+               let ex = w.orderedExercises.first(where: { !$0.isCardio && !ExerciseLibrary.isTimedHold($0.name) }),
+               let first = ex.orderedSets.first(where: { !$0.isWarmup }) {
+                DemoData.wantsDropSet = false
+                context.insert(w)
+                addDropSet(after: first, in: ex)
+            }
+#endif
         }
         context.saveOrReport()
         rebuildGuidance(for: w, block: block, week: week)

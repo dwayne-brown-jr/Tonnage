@@ -24,6 +24,8 @@ struct SetRow: View {
     var onMetaChanged: (() -> Void)? = nil
     /// Inserts a drop set right after this one (nil hides the menu item, e.g. cardio).
     var onAddDropSet: (() -> Void)? = nil
+    /// Off in the workout player, where the big check button logs the set.
+    var showsCompleteButton = true
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var editingNote = false
@@ -134,9 +136,9 @@ struct SetRow: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
                 HStack(spacing: DS.Spacing.sm) {
-                    setLabel
+                    if !label.isEmpty { setLabel }
                     Spacer(minLength: 0)
-                    CompleteButton(completed: set.completed, action: onToggleComplete)
+                    if showsCompleteButton { CompleteButton(completed: set.completed, action: onToggleComplete) }
                 }
                 ForEach(metrics) { metric in
                     control(for: metric).frame(maxWidth: .infinity)
@@ -144,12 +146,12 @@ struct SetRow: View {
             }
         } else {
             HStack(spacing: DS.Spacing.sm) {
-                setLabel
+                if !label.isEmpty { setLabel }
                 ForEach(metrics) { metric in
                     control(for: metric)
                 }
                 Spacer(minLength: 0)
-                CompleteButton(completed: set.completed, action: onToggleComplete)
+                if showsCompleteButton { CompleteButton(completed: set.completed, action: onToggleComplete) }
             }
         }
     }

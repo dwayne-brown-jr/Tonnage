@@ -48,6 +48,12 @@ struct SessionTimingTests {
         let w = workout(start: at(10, 7, 0), setTimes: [])
         #expect(w.sessionInterval(now: at(10, 7, 50), calendar: calendar).duration == 50 * 60)
     }
+
+    @Test("A one-set session whose start was re-anchored to that set doesn't keep running")
+    func singleSetAtStart() {
+        let w = workout(start: at(10, 7, 0), setTimes: [at(10, 7, 0)])
+        #expect(w.sessionInterval(now: at(10, 7, 40), calendar: calendar).duration == 60)
+    }
 }
 
 @Suite("Watch complication totals")

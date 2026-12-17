@@ -246,12 +246,32 @@ public enum CoachEngine {
         return targets.map { repsLeftLabel(fromRPE: $0) }.joined(separator: "→")
     }
 
+    /// The inverse, for editing in reps left: "3→2→2" → "7→8→8", "4+" → "6".
+    /// Text with no numbers passes through unchanged.
+    public static func rpeTarget(fromRepsLeft repsLeft: String) -> String {
+        var out: [String] = []
+        var token = ""
+        func flush() {
+            if let left = Double(token) {
+                let rpe = min(max(10 - left, rpeTargetRange.lowerBound), rpeTargetRange.upperBound)
+                out.append(fmt(rpe))
+            }
+            token = ""
+        }
+        for ch in repsLeft {
+            if ch.isNumber || ch == "." { token.append(ch) } else { flush() }
+        }
+        flush()
+        return out.isEmpty ? repsLeft : out.joined(separator: "→")
+    }
+
     /// Cue for the NEXT set from the set you just logged. `gap` = target − logged;
     /// positive means it came in easier than planned (room to add load). Bigger jumps
     /// are reserved for compounds. `increment` is one load step for this lift (5 lb by
     /// default, 2.5 for small lifts); a bodyweight set cues reps instead of load.
     public static func nextSetCue(loggedRPE: Double, targetRPE: Double?, isCompound: Bool,
-                                  holdProgression: Bool = false, increment: Double = 5,
+                                  holdProgression: Bool = false, isDeload: Bool = false,
+                                  increment: Double = 5,
                                   isBodyweight: Bool = false) -> NextSetCue {
         let target = min(max(targetRPE ?? 8, rpeTargetRange.lowerBound), rpeTargetRange.upperBound)
         let gap = target - loggedRPE
@@ -276,6 +296,10 @@ public enum CoachEngine {
             cue = NextSetCue(label: "Heavy — drop \(fmt(increment)) lb", weightDeltaLb: -increment, direction: .down)
         } else {
             cue = NextSetCue(label: "Tough — hold", weightDeltaLb: 0, direction: .hold)
+        }
+        // A deload week is meant to feel easy: never add load because it did.
+        if isDeload, cue.direction == .up {
+            return NextSetCue(label: "Deload — keep it light", weightDeltaLb: 0, direction: .hold)
         }
         // Under-recovered → never chase more load, even if the set felt easy.
         if holdProgression, cue.direction == .up {

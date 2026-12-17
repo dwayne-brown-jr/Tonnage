@@ -45,16 +45,19 @@ struct SplitPickerSheet: View {
                     actionBar
                 }
             }
-            .navigationTitle("Training Split")
+            .navigationTitle("Training split")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }.foregroundStyle(Color.textSecondary)
+                // First run has nothing to cancel back to; the button below is the way on.
+                if hasChosenSplit {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Cancel") { dismiss() }.foregroundStyle(Color.textSecondary)
+                    }
                 }
             }
             .confirmationDialog(hasChosenSplit ? "Switch to \(selected.label)?" : "Start with \(selected.label)?",
                                 isPresented: $confirming, titleVisibility: .visible) {
-                Button(hasChosenSplit ? "Switch Split" : "Use This Split",
+                Button(hasChosenSplit ? "Switch split" : "Use this split",
                        role: hasChosenSplit ? .destructive : nil) { apply() }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -62,7 +65,7 @@ struct SplitPickerSheet: View {
                 // about both just makes picking a split feel consequential when it isn't.
                 Text(hasChosenSplit
                      ? "This rewrites your program's sessions to the \(selected.label) layout. Your logged workouts are kept, but the plan going forward changes."
-                     : "Builds your program around the \(selected.label) layout. You can change it anytime in Settings.")
+                     : "Builds your program around the \(selected.label) layout. You can change it anytime under You.")
             }
         }
         .tint(.accent)
@@ -78,7 +81,7 @@ struct SplitPickerSheet: View {
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Spacing.sm) {
                     Text(preset.label).font(.system(.headline, weight: .bold)).foregroundStyle(Color.textPrimary)
-                    if preset == current {
+                    if hasChosenSplit && preset == current {
                         Text("Current").font(.system(.caption2, weight: .semibold))
                             .foregroundStyle(Color.textSecondary)
                             .padding(.horizontal, 5).padding(.vertical, 2)
@@ -128,16 +131,16 @@ struct SplitPickerSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button {
-                if selected != current && hasData {
+                if hasChosenSplit && selected != current && hasData {
                     confirming = true
                 } else {
                     apply()
                 }
             } label: {
-                Text(selected == current ? "Keep \(selected.label)" : "Use \(selected.label)")
+                Text(hasChosenSplit && selected == current ? "Keep \(selected.label)" : "Use \(selected.label)")
                     .font(.system(.headline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }

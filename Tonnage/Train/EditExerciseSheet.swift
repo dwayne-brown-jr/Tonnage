@@ -9,9 +9,9 @@ enum ExerciseFormMode: Identifiable {
     var id: Int { switch self { case .edit: 0; case .swap: 1; case .addCustom: 2 } }
     var title: String {
         switch self {
-        case .edit: "Edit Prescription"
-        case .swap: "Swap Exercise"
-        case .addCustom: "Add Exercise"
+        case .edit: "Edit prescription"
+        case .swap: "Swap exercise"
+        case .addCustom: "Add exercise"
         }
     }
     var actionTitle: String { self == .addCustom ? "Add" : "Save" }
@@ -33,6 +33,10 @@ struct EditExerciseSheet: View {
     @State private var sets: Double
     @State private var repRange: String
     @State private var rpeTarget: String
+    /// What was stored and what the field first showed, so an untouched field saves
+    /// the stored RPE exactly (reps left "4+" covers both RPE 5 and 6).
+    private let storedRPE: String
+    private let initialEffortText: String
     @State private var notes: String
     @State private var aiSwaps: [String] = []
     @State private var aiLoading = false
@@ -50,7 +54,12 @@ struct EditExerciseSheet: View {
         _repRange = State(initialValue: exercise?.repRange ?? (mode == .addCustom ? "8-12" : ""))
         // Keep the slot's effort target on a swap — you're changing the movement, not the
         // set/rep scheme. Notes are movement-specific, so those reset.
-        _rpeTarget = State(initialValue: exercise?.rpeTarget ?? (mode == .addCustom ? "8" : ""))
+        // Lifts are edited in reps left, as shown everywhere else; stored as RPE (10 − left).
+        let storedRPE = exercise?.rpeTarget ?? (mode == .addCustom ? "8" : "")
+        let shown = (exercise?.isCardio ?? false) ? storedRPE : CoachEngine.repsLeftTarget(from: storedRPE)
+        _rpeTarget = State(initialValue: shown)
+        self.storedRPE = storedRPE
+        self.initialEffortText = shown
         _notes = State(initialValue: mode == .swap ? "" : (exercise?.prescriptionNotes ?? ""))
     }
 
@@ -71,16 +80,21 @@ struct EditExerciseSheet: View {
                         textField("Exercise", text: $name, placeholder: "e.g. Incline DB Press")
                         typeToggles
                         if !isCardio {
-                            HStack {
+                            VStack(alignment: .leading, spacing: DS.Spacing.xs) {
                                 Text("Sets").dsLabel()
-                                Spacer()
                                 StepperField(value: $sets, step: 1, range: 1...12, unit: "sets")
                             }
                         }
-                        textField(isCardio ? "Prescription" : "Rep Range", text: $repRange,
+                        textField(isCardio ? "Prescription" : "Rep range", text: $repRange,
                                   placeholder: isCardio ? "e.g. 10 min" : "e.g. 8-10")
-                        textField(isCardio ? "Effort" : "RPE Target", text: $rpeTarget,
-                                  placeholder: isCardio ? "e.g. easy" : "e.g. 8")
+                        textField(isCardio ? "Effort" : "Reps left per set", text: $rpeTarget,
+                                  placeholder: isCardio ? "e.g. easy" : "e.g. 3→2→2")
+                        if !isCardio {
+                            Text("Reps you could still do at the end of each set. One number applies to every set.")
+                                .font(.system(.caption))
+                                .foregroundStyle(Color.textTertiary)
+                                .padding(.top, -DS.Spacing.sm)
+                        }
                         textField("Notes", text: $notes, placeholder: "Optional cue")
                     }
                     .padding(DS.Spacing.lg)
@@ -133,7 +147,7 @@ struct EditExerciseSheet: View {
         let picks = ExerciseLibrary.quickAddSuggestions.filter { !sessionExerciseNames.contains($0) }
         if !picks.isEmpty {
             VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-                Text("Quick Add").dsLabel()
+                Text("Quick add").dsLabel()
                 chipGrid(picks)
                 Text("Tap to fill, or type your own below.")
                     .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
@@ -224,7 +238,7 @@ struct EditExerciseSheet: View {
                 }
                 .foregroundStyle(Color.accent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+                .background(Color.accent.opacity(0.12), in: Capsule())
             }
             .buttonStyle(.plain)
             .disabled(aiLoading)
@@ -251,7 +265,7 @@ struct EditExerciseSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .lineLimit(2).minimumScaleFactor(0.85)
                         .padding(.horizontal, DS.Spacing.md).padding(.vertical, DS.Spacing.sm)
-                        .background(RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
+                        .background(Capsule()
                             .fill(name == alt ? Color.accent : Color.surfaceElevated2))
                 }
                 .buttonStyle(.plain)
@@ -261,7 +275,7 @@ struct EditExerciseSheet: View {
 
     @MainActor private func askCoach() async {
         guard let route = CoachKey.route else {
-            aiError = "Add your Anthropic API key in Settings to ask Coach."
+            aiError = "Add your Anthropic API key under You to ask Coach."
             return
         }
         aiError = nil
@@ -308,10 +322,7 @@ struct EditExerciseSheet: View {
                 .foregroundStyle(isOn.wrappedValue ? Color.onAccent : Color.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, DS.Spacing.sm)
-                .background(
-                    RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
-                        .fill(isOn.wrappedValue ? Color.accent : Color.surfaceElevated2)
-                )
+                .background(Capsule().fill(isOn.wrappedValue ? Color.accent : Color.surfaceElevated2))
         }
         .buttonStyle(.plain)
     }
@@ -329,6 +340,14 @@ struct EditExerciseSheet: View {
 
     private func save() {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let rpeTarget: String
+        if self.rpeTarget == initialEffortText {
+            rpeTarget = storedRPE                       // untouched: keep exactly what was stored
+        } else if isCardio {
+            rpeTarget = self.rpeTarget                  // free text ("easy")
+        } else {
+            rpeTarget = CoachEngine.rpeTarget(fromRepsLeft: self.rpeTarget)
+        }
         switch mode {
         case .addCustom:
             store.addCustomExercise(name: trimmed, isCompound: isCompound, isCardio: isCardio,

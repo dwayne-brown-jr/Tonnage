@@ -9,7 +9,7 @@ struct OnboardingView: View {
     var onFinish: () -> Void
     /// Label for the final-page primary button ("Start Training" on first run,
     /// "Done" when re-read from Settings).
-    var finishTitle: String = "Start Training"
+    var finishTitle: String = "Start training"
     /// First run shows a short, outcome-focused intro (the mechanics are taught in context and in
     /// Settings → How it works). Off = the full tour, used as the comprehensive Settings recap.
     var firstRun: Bool = false
@@ -114,7 +114,7 @@ struct OnboardingView: View {
                     .foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -181,7 +181,7 @@ struct OnboardingView: View {
                         splitRow(spec.name, spec.focus)
                     }
                 }
-                bodyText("Currently \(split.label) (\(split.daysPerWeek) days/week) — set it anytime from Settings → Training Split.")
+                bodyText("Currently \(split.label) (\(split.daysPerWeek) days/week) — change it anytime under You.")
             }
         }
     }
@@ -279,7 +279,7 @@ struct OnboardingView: View {
                     signalRow("bed.double.fill", "Sleep", "Last night vs. a 7.5h target")
                 }
                 connectControl
-                Text("Optional — and you can connect any time in Settings. Without it, everything else still works.")
+                Text("Optional — and you can connect any time under You. Without it, everything else still works.")
                     .font(DSFont.caption)
                     .foregroundStyle(Color.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -318,7 +318,7 @@ struct OnboardingView: View {
                     .background(Color.success.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
             } else {
                 // HealthKit hides read-permission status, so don't claim a false "connected".
-                Label("Permissions requested. Readiness needs an Apple Watch — if scores stay blank, open Health → Sharing and allow Tonnage.", systemImage: "info.circle")
+                Label("Permissions requested. Readiness needs an Apple Watch — if scores stay blank, open the Health app, tap your picture, then Apps › Tonnage and turn everything on.", systemImage: "info.circle")
                     .font(DSFont.caption).foregroundStyle(Color.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -336,7 +336,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.onAccent)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, DS.Spacing.md)
-                .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
             .disabled(connecting)

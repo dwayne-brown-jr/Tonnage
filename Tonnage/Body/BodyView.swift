@@ -95,7 +95,7 @@ struct BodyView: View {
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Color.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Estimate from Photo")
+                    Text("Estimate from photo")
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Text("AI reads a photo into rough measurements you confirm")
                         .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
@@ -108,8 +108,6 @@ struct BodyView: View {
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         }
         .buttonStyle(.plain)
     }
@@ -189,8 +187,6 @@ struct BodyView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(DS.Spacing.md)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     @ViewBuilder private func deltaChip(_ m: BodyMetrics.Latest) -> some View {
@@ -257,8 +253,6 @@ struct BodyView: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private func typePicker(current: MeasurementType) -> some View {
@@ -272,7 +266,7 @@ struct BodyView: View {
                 Image(systemName: "chevron.up.chevron.down").font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
             }
             .padding(.horizontal, DS.Spacing.md).padding(.vertical, DS.Spacing.sm)
-            .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+            .background(Color.surfaceElevated2, in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -289,18 +283,16 @@ struct BodyView: View {
             Text("Waist, arms, body fat — the recomp progress your scale weight hides.")
                 .font(DSFont.caption).foregroundStyle(Color.textSecondary).multilineTextAlignment(.center)
             Button { Haptics.impact(.light); showEntry = true } label: {
-                Label("Log a Measurement", systemImage: "plus")
+                Label("Log a measurement", systemImage: "plus")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .padding(.horizontal, DS.Spacing.lg).padding(.vertical, DS.Spacing.sm)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity)
         .padding(DS.Spacing.xl)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     // MARK: Progress photos
@@ -308,7 +300,7 @@ struct BodyView: View {
     private var photosCard: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             HStack {
-                Text("Progress Photos").dsLabel()
+                Text("Progress photos").dsLabel()
                 Spacer()
                 storageMenu
             }
@@ -317,7 +309,7 @@ struct BodyView: View {
             }
             HStack(spacing: DS.Spacing.sm) {
                 PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
-                    Label(photos.isEmpty ? "Add Your First Photo" : "Add Photo", systemImage: "camera.fill")
+                    Label(photos.isEmpty ? "Add your first photo" : "Add photo", systemImage: "camera.fill")
                         .font(.system(.subheadline, weight: .bold))
                         .foregroundStyle(photos.isEmpty ? Color.onAccent : Color.accent)
                         .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
@@ -342,8 +334,6 @@ struct BodyView: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private var photoStrip: some View {
@@ -361,6 +351,7 @@ struct BodyView: View {
                 if let data = ProgressPhotoStore.data(for: photo), let ui = UIImage(data: data) {
                     Image(uiImage: ui).resizable().scaledToFill()
                         .frame(width: 116, height: 156).clipped()
+                        .allowsHitTesting(false)   // clipped overflow still catches taps
                 } else {
                     ZStack {
                         Color.surfaceElevated2
@@ -379,8 +370,6 @@ struct BodyView: View {
                     .padding(6)
             }
             .clipShape(RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous)
-                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         }
         .buttonStyle(.plain)
     }
@@ -462,7 +451,7 @@ private struct BodyMeasurementSheet: View {
                 }
                 .padding(DS.Spacing.xl)
             }
-            .navigationTitle("Log Measurement")
+            .navigationTitle("Log measurement")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -523,6 +512,7 @@ private struct PhotoCompareView: View {
                     .resizable().scaledToFill()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
+                    .allowsHitTesting(false)   // clipped overflow still catches taps
             } else {
                 ZStack {
                     Color.surfaceElevated
@@ -600,7 +590,7 @@ private struct ProgressPhotoViewer: View {
                 }
             }
             .confirmationDialog("Delete this photo?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete Photo", role: .destructive) { onDelete() }
+                Button("Delete photo", role: .destructive) { onDelete() }
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("This removes the photo permanently.")

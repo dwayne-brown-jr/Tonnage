@@ -6,6 +6,7 @@ import TonnageCore
 /// Date eyebrow + time-of-day greeting that opens the Train tab.
 struct TodayGreeting<Trailing: View>: View {
     @AppStorage(ProfileStore.Key.name) private var name = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder var trailing: Trailing
 
     private var firstName: String {
@@ -18,19 +19,31 @@ struct TodayGreeting<Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .lastTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Date.now.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
-                    .font(.system(.subheadline, weight: .medium))
-                    .foregroundStyle(Color.textSecondary)
-                Text(greeting)
-                    .font(.system(.title, weight: .bold))
-                    .foregroundStyle(Color.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+        if typeSize.isAccessibilitySize {
+            // No room beside the greeting: let it wrap and put the block menu under it.
+            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                titles
+                trailing
             }
-            Spacer(minLength: DS.Spacing.sm)
-            trailing
+        } else {
+            HStack(alignment: .lastTextBaseline) {
+                titles
+                Spacer(minLength: DS.Spacing.sm)
+                trailing
+            }
+        }
+    }
+
+    private var titles: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(Date.now.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
+                .font(.system(.subheadline, weight: .medium))
+                .foregroundStyle(Color.textSecondary)
+            Text(greeting)
+                .font(.system(.title, weight: .bold))
+                .foregroundStyle(Color.textPrimary)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                .minimumScaleFactor(0.7)
         }
     }
 }
@@ -40,15 +53,19 @@ struct TodayGreeting<Trailing: View>: View {
 /// This calendar week, one pill per day: trained days tinted with a check, today solid.
 struct WeekDayStrip: View {
     let workouts: [LoggedWorkout]
+    /// Tapping a past day or today opens what was logged that day.
+    var onSelect: ((Date) -> Void)? = nil
 
     var body: some View {
         let cal = Calendar.current
         let trained = TrainingCalendar.setsByDay(workouts, calendar: cal)
         let days = TrainingCalendar.weekDays(containing: .now, calendar: cal)
+        let rested = Set(workouts.filter { $0.dayType != .lift }.map { cal.startOfDay(for: $0.date) })
         HStack(spacing: 6) {
             ForEach(days, id: \.self) { day in
                 let isToday = cal.isDateInToday(day)
                 let done = trained[cal.startOfDay(for: day)] != nil
+                let rest = !done && rested.contains(cal.startOfDay(for: day))
                 VStack(spacing: 6) {
                     Text(day.formatted(.dateTime.weekday(.narrow)))
                         .font(.system(.caption2, weight: .semibold))
@@ -59,6 +76,11 @@ struct WeekDayStrip: View {
                                 .font(.system(.footnote, weight: .heavy))
                                 .foregroundStyle(isToday ? Color.onAccent : Color.accent)
                                 .transition(.scale(scale: 0.2).combined(with: .opacity))
+                        } else if rest {
+                            Image(systemName: "moon.zzz.fill")
+                                .font(.system(.footnote, weight: .bold))
+                                .foregroundStyle(isToday ? Color.onAccent : Color.textSecondary)
+                                .transition(.scale(scale: 0.2).combined(with: .opacity))
                         } else {
                             Text(day.formatted(.dateTime.day()))
                                 .font(.system(.subheadline, weight: .semibold))
@@ -68,6 +90,7 @@ struct WeekDayStrip: View {
                     }
                     .frame(height: 20)
                     .animation(.spring(response: 0.4, dampingFraction: 0.5), value: done)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.5), value: rest)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
@@ -76,9 +99,17 @@ struct WeekDayStrip: View {
                     in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(isToday || done ? Color.clear : Color.hairline, lineWidth: DS.Stroke.hairline))
+                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .onTapGesture {
+                    guard day <= .now, let onSelect else { return }
+                    Haptics.selection()
+                    onSelect(day)
+                }
                 .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(day <= .now && onSelect != nil ? .isButton : [])
                 .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).month().day()))
-                .accessibilityValue((isToday ? "Today. " : "") + (done ? "Trained" : "No lift logged"))
+                .accessibilityIdentifier(isToday ? "train.day.today" : "train.day")
+                .accessibilityValue((isToday ? "Today. " : "") + (done ? "Trained" : (rest ? "Rest day" : "No lift logged")))
             }
         }
     }
@@ -158,8 +189,6 @@ struct SessionHeroCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { SessionArtwork(sessionName: sessionName, focus: focus, dim: 0.3) }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 }
 
@@ -225,8 +254,6 @@ struct PlanList: View {
             .padding(.horizontal, DS.Spacing.md)
             .padding(.vertical, DS.Spacing.xs)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-                .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         }
     }
 }
@@ -285,8 +312,6 @@ struct RecentSessionsList: View {
                 .padding(.horizontal, DS.Spacing.md)
                 .padding(.vertical, DS.Spacing.xs)
                 .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-                    .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
             }
         }
     }

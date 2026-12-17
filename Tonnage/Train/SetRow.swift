@@ -48,12 +48,12 @@ struct SetRow: View {
         .opacity(set.isWarmup ? 0.8 : (set.completed ? 1 : 0.92))
         .contextMenu {
             Button(action: onToggleWarmup) {
-                Label(set.isWarmup ? "Mark as Working Set" : "Mark as Warm-up",
+                Label(set.isWarmup ? "Mark as working set" : "Mark as Warm-up",
                       systemImage: set.isWarmup ? "dumbbell" : "flame")
             }
             if let onAddDropSet, !set.isWarmup {
                 Button(action: onAddDropSet) {
-                    Label("Add Drop Set", systemImage: "arrow.down.right")
+                    Label("Add drop set", systemImage: "arrow.down.right")
                 }
             }
             if !set.isWarmup {
@@ -69,13 +69,13 @@ struct SetRow: View {
                 noteDraft = set.note ?? ""
                 editingNote = true
             } label: {
-                Label((set.note?.isEmpty ?? true) ? "Add Note" : "Edit Note", systemImage: "note.text")
+                Label((set.note?.isEmpty ?? true) ? "Add note" : "Edit note", systemImage: "note.text")
             }
             Button(role: .destructive, action: onDelete) {
-                Label("Delete Set", systemImage: "trash")
+                Label("Delete set", systemImage: "trash")
             }
         }
-        .alert("Set Note", isPresented: $editingNote) {
+        .alert("Set note", isPresented: $editingNote) {
             TextField("e.g. felt heavy, grip gave out", text: $noteDraft)
             Button("Save") {
                 let trimmed = noteDraft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -265,7 +265,6 @@ private struct RPEChip: View {
 
     /// Whole reps-left choices, each mapped to the RPE the engine/store uses.
     private let options: [(label: String, rpe: Double?)] = [
-        ("Skip", nil),
         ("0 · all-out", 10),
         ("1 left", 9),
         ("2 left", 8),
@@ -285,14 +284,21 @@ private struct RPEChip: View {
                 }
                 Divider()
             }
-            ForEach(options.indices, id: \.self) { i in
-                let option = options[i]
-                Button {
-                    rpe = option.rpe
-                    Haptics.selection()
-                } label: {
-                    Text(option.label)
+            Section("Reps left in the tank") {
+                ForEach(options.indices, id: \.self) { i in
+                    let option = options[i]
+                    Button {
+                        rpe = option.rpe
+                        Haptics.selection()
+                    } label: {
+                        Text(option.label)
+                    }
                 }
+            }
+            // Was "Skip", which read like skipping the set; it only leaves effort blank.
+            Button("Don't record effort") {
+                rpe = nil
+                Haptics.selection()
             }
         } label: {
             VStack(spacing: 0) {

@@ -48,7 +48,7 @@ struct SettingsView: View {
 
     @AppStorage(ProfileStore.Key.name) private var profileName = ""
     @AppStorage(ProfileStore.Key.goal) private var profileGoalRaw = TrainingGoal.recomp.rawValue
-    @AppStorage(ProfileStore.Key.experience) private var profileExperienceRaw = ExperienceLevel.returning.rawValue
+    @AppStorage(ProfileStore.Key.experience) private var profileExperienceRaw = ""
     @AppStorage(ProfileStore.Key.split) private var splitRaw = SplitPreset.upperLower.rawValue
     @State private var showSplitPicker = false
 
@@ -135,7 +135,7 @@ struct SettingsView: View {
             Text(restoreMessage(backup))
         }
         .confirmationDialog("Reset all logged data?", isPresented: $showResetConfirm, titleVisibility: .visible) {
-            Button("Reset Everything", role: .destructive) {
+            Button("Reset everything", role: .destructive) {
                 resetLoggedData(in: modelContext)
                 Haptics.warning()
             }
@@ -199,16 +199,16 @@ struct SettingsView: View {
             }
 
             // Set-level spreadsheet export — for coaches and lifters who live in Sheets.
-            dataButton("Export Workouts as CSV", systemImage: "tablecells") {
+            dataButton("Export workouts as CSV", systemImage: "tablecells") {
                 csvDoc = CSVDocument(text: CSVExport.workoutsCSV(workouts))
                 showCSVExporter = true
             }
 
             Button(role: .destructive) { showResetConfirm = true } label: {
-                Text("Reset All Data")
+                Text("Reset all data")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.danger)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                    .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+                    .background(Color.surfaceElevated2, in: Capsule())
             }
             .buttonStyle(.plain)
 
@@ -220,10 +220,11 @@ struct SettingsView: View {
 
     private func dataButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
+            // Secondary: lime is kept for the one main action on a screen.
             Label(title, systemImage: systemImage)
-                .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
+                .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+                .background(Color.surfaceElevated2, in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -263,7 +264,7 @@ struct SettingsView: View {
         Haptics.success()
     }
 
-    private var header: some View { TonnageHeader("Settings") }
+    private var header: some View { TonnageHeader("You") }
 
     // MARK: AI Coach
 
@@ -273,7 +274,7 @@ struct SettingsView: View {
                 Label("AI Coach", systemImage: "brain.head.profile")
                     .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                 Spacer()
-                Text(keySet ? "Key Set" : "No Key")
+                Text(keySet ? "Key set" : "No key")
                     .font(.system(.caption, weight: .bold))
                     .foregroundStyle(keySet ? Color.success : Color.textSecondary)
                     .padding(.horizontal, DS.Spacing.sm).padding(.vertical, 3)
@@ -284,8 +285,8 @@ struct SettingsView: View {
                 .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            // Model
-            HStack {
+            // Model (only worth showing when there's a choice)
+            if CoachModel.available.count > 1 { HStack {
                 Text("Model").dsLabel()
                 Spacer()
                 Picker("Model", selection: $coachModelRaw) {
@@ -293,10 +294,10 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.menu)
                 .tint(Color.accent)
-            }
+            } }
 
             // API key
-            Text("Anthropic API Key").dsLabel()
+            Text("Anthropic API key").dsLabel()
             SecureField(keySet ? "Enter a new key to replace" : "sk-ant-…", text: $apiKeyInput)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -308,7 +309,7 @@ struct SettingsView: View {
             HStack(spacing: DS.Spacing.sm) {
                 Button {
                     let key = apiKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
-                    // Don't store an obviously-wrong key behind a green "Key Set".
+                    // Don't store an obviously-wrong key behind a green "Key set".
                     guard key.hasPrefix("sk-ant-") else {
                         withAnimation(DS.spring) { keyError = "That doesn't look like an Anthropic key — they start with \"sk-ant-\"." }
                         Haptics.warning()
@@ -322,7 +323,7 @@ struct SettingsView: View {
                 } label: {
                     // Disabled = neutral surface, not a faded accent: dark text on half-opacity
                     // orange smears into the card.
-                    Text("Save Key").font(.system(.subheadline, weight: .bold))
+                    Text("Save key").font(.system(.subheadline, weight: .bold))
                         .foregroundStyle(keyInputEmpty ? Color.textSecondary : Color.onAccent)
                         .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
                         .background(keyInputEmpty ? Color.surfaceElevated2 : Color.accent,
@@ -339,7 +340,7 @@ struct SettingsView: View {
                     } label: {
                         Text("Remove").font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.danger)
                             .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                            .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+                            .background(Color.surfaceElevated2, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -382,7 +383,8 @@ struct SettingsView: View {
                     .foregroundStyle(Color.textTertiary)
             } else {
                 Text("Connect to sync workouts and read your bodyweight, sleep, and resting heart rate.")
-                    .font(DSFont.callout).foregroundStyle(Color.textSecondary)
+                    .font(.system(.caption)).foregroundStyle(Color.textTertiary)   // match the other cards' descriptions
+                    .fixedSize(horizontal: false, vertical: true)
                 connectButton(title: "Connect Apple Health")
             }
         }
@@ -427,7 +429,9 @@ struct SettingsView: View {
                 }
             } else {
                 ouraButton(oura.status == .needsReconnect ? "Reconnect Oura" : "Connect Oura",
-                           systemImage: "link", filled: true) { await connectOura() }
+                           // Secondary: Apple Health right above is the main connect action,
+                           // and two lime buttons stacked competed for attention.
+                           systemImage: "link", filled: false) { await connectOura() }
             }
 
             if let ouraMessage {
@@ -478,7 +482,7 @@ struct SettingsView: View {
             }
         } label: {
             HStack(spacing: DS.Spacing.sm) {
-                if ouraBusy && filled { ProgressView().tint(Color.onAccent) }
+                if ouraBusy { ProgressView().tint(filled ? Color.onAccent : Color.textPrimary) }
                 Label(title, systemImage: systemImage).font(.system(.subheadline, weight: .bold))
             }
             .foregroundStyle(filled ? Color.onAccent : Color.textPrimary)
@@ -569,7 +573,7 @@ struct SettingsView: View {
             .foregroundStyle(Color.onAccent)
             .frame(maxWidth: .infinity)
             .padding(.vertical, DS.Spacing.md)
-            .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+            .background(Color.accent, in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(connecting)
@@ -579,7 +583,7 @@ struct SettingsView: View {
 
     private var restTimerCard: some View {
         card {
-            Label("Rest Timer", systemImage: "timer")
+            Label("Rest timer", systemImage: "timer")
                 .font(.system(.headline, weight: .semibold))
                 .foregroundStyle(Color.textPrimary)
             stepperRow(label: "Compound", seconds: $compoundRest)
@@ -591,7 +595,7 @@ struct SettingsView: View {
         HStack {
             Text(label).dsLabel()
             Spacer()
-            TimeStepperField(seconds: seconds, step: 15)
+            TimeStepperField(seconds: seconds, step: 15, unit: "rest")
         }
     }
 
@@ -600,7 +604,7 @@ struct SettingsView: View {
     private var remindersCard: some View {
         card {
             HStack {
-                Label("Training Reminders", systemImage: "bell.badge.fill")
+                Label("Training reminders", systemImage: "bell.badge.fill")
                     .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                 Spacer()
                 Toggle("", isOn: Binding(
@@ -610,6 +614,10 @@ struct SettingsView: View {
                 .labelsHidden()
                 .tint(Color.accent)
             }
+            // Description right under the title, as on the other cards; the warning
+            // and settings follow it.
+            Text("A nudge on your training days so you don't break the chain.")
+                .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
 
             if reminders.authDenied {
                 Text("Notifications are off for Tonnage. Turn them on in iOS Settings → Notifications → Tonnage.")
@@ -629,9 +637,6 @@ struct SettingsView: View {
                 Label("Set for \(reminderClock) on your selected days.", systemImage: "checkmark.circle.fill")
                     .font(.system(.caption2)).foregroundStyle(Color.success)
             }
-
-            Text("A nudge on your training days so you don't break the chain.")
-                .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
         }
     }
 
@@ -692,12 +697,13 @@ struct SettingsView: View {
                 showProfileEditor = true
             } label: {
                 HStack {
-                    Label("Athlete Profile", systemImage: "person.crop.circle.fill")
+                    Label("Athlete profile", systemImage: "person.crop.circle.fill")
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
                 }
+                .contentShape(Rectangle())   // whole row, not just the label and chevron
             }
             .buttonStyle(.plain)
             Text(profileSummary)
@@ -708,7 +714,7 @@ struct SettingsView: View {
     private var profileSummary: String {
         let name = profileName.trimmingCharacters(in: .whitespaces)
         let goal = TrainingGoal(rawValue: profileGoalRaw)?.label ?? "Recomp"
-        let experience = ExperienceLevel(rawValue: profileExperienceRaw)?.label ?? "Returning"
+        let experience = ExperienceLevel(rawValue: profileExperienceRaw)?.label ?? "Experience not set"
         let who = name.isEmpty ? "Set your name" : name
         return "\(who) · \(goal) · \(experience) — personalizes your coach."
     }
@@ -722,13 +728,14 @@ struct SettingsView: View {
                 showSplitPicker = true
             } label: {
                 HStack {
-                    Label("Training Split", systemImage: "square.grid.2x2.fill")
+                    Label("Training split", systemImage: "square.grid.2x2.fill")
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Spacer()
                     Text(split.label).font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.accent)
                     Image(systemName: "chevron.right")
                         .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
                 }
+                .contentShape(Rectangle())   // whole row, not just the label and chevron
             }
             .buttonStyle(.plain)
             Text("\(split.daysPerWeek) days/week — tap to change. Switching rewrites your program; logged workouts are kept.")
@@ -745,12 +752,13 @@ struct SettingsView: View {
                 showHowItWorks = true
             } label: {
                 HStack {
-                    Label("How Tonnage Works", systemImage: "questionmark.circle.fill")
+                    Label("How Tonnage works", systemImage: "questionmark.circle.fill")
                         .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
                 }
+                .contentShape(Rectangle())   // whole row, not just the label and chevron
             }
             .buttonStyle(.plain)
             Text("The split, the 5-week block, and how your weights get suggested.")
@@ -786,10 +794,10 @@ struct SettingsView: View {
                 Task { await health.setDemoRecovery(true) }
                 Haptics.success()
             } label: {
-                Text("Load 3 Weeks of Demo Data")
+                Text("Load 3 weeks of demo data")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
 
@@ -806,7 +814,7 @@ struct SettingsView: View {
             Label("Feedback", systemImage: "envelope.fill")
                 .font(.system(.headline, weight: .semibold)).foregroundStyle(Color.textPrimary)
             Text("Hit a bug or have an idea? I read everything — your version and device are attached automatically.")
-                .font(DSFont.callout).foregroundStyle(Color.textSecondary)
+                .font(.system(.caption)).foregroundStyle(Color.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 if MailComposeView.canSend {
@@ -820,10 +828,10 @@ struct SettingsView: View {
                 }
                 Haptics.selection()
             } label: {
-                Label("Send Feedback", systemImage: "paperplane.fill")
+                Label("Send feedback", systemImage: "paperplane.fill")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
             if let feedbackNote {
@@ -858,7 +866,6 @@ struct SettingsView: View {
             .padding(DS.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous).strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private var divider: some View { Rectangle().fill(Color.hairline).frame(width: DS.Stroke.hairline, height: 28) }

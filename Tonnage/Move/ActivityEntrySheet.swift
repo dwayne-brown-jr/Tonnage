@@ -20,8 +20,9 @@ struct ActivityEntrySheet: View {
     /// for a day the app didn't auto-import (e.g. a bike ride from Apple Fitness).
     @State private var date: Date = .now
 
-    init(kind: ActivityKind) {
+    init(kind: ActivityKind, date: Date = .now) {
         self.kind = kind
+        _date = State(initialValue: date)
         _name = State(initialValue: kind == .custom ? "" : kind.label)
     }
 
@@ -55,7 +56,7 @@ struct ActivityEntrySheet: View {
                     .padding(DS.Spacing.lg)
                 }
             }
-            .navigationTitle("Log Activity")
+            .navigationTitle("Log activity")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -80,7 +81,7 @@ struct ActivityEntrySheet: View {
                 .font(.system(.title, weight: .semibold))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(Color.accent)
-            Text(kind == .custom ? "Custom Activity" : kind.label)
+            Text(kind == .custom ? "Custom activity" : kind.label)
                 .font(DSFont.title)
                 .foregroundStyle(Color.textPrimary)
         }
@@ -100,9 +101,9 @@ struct ActivityEntrySheet: View {
 
     private func metricRow(_ label: String, value: Binding<Double>, step: Double,
                            range: ClosedRange<Double>, unit: String, decimal: Bool = false) -> some View {
-        HStack {
+        // Label above the field, like Notes below, so every field starts at the same edge.
+        VStack(alignment: .leading, spacing: DS.Spacing.xs) {
             Text(label).dsLabel()
-            Spacer()
             StepperField(value: value, step: step, range: range, unit: unit, isDecimal: decimal)
         }
     }

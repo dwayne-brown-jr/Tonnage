@@ -27,7 +27,7 @@ struct StepperField: View {
         .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                .strokeBorder(focused ? Color.accent : Color.hairline, lineWidth: focused ? 1.5 : DS.Stroke.hairline)
+                .strokeBorder(focused ? Color.accent : Color.clear, lineWidth: 1.5)
         )
         .animation(DS.snappySpring, value: focused)
         // One VoiceOver "adjustable" element: swipe up/down to change by `step`.

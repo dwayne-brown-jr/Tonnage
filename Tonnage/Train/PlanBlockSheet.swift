@@ -22,7 +22,7 @@ struct PlanBlockSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var phase: Phase = .idle
-    /// Set when the user taps "Use This Plan" — drives the confirmation dialog. Holding
+    /// Set when the user taps "Use this plan" — drives the confirmation dialog. Holding
     /// the plan here (rather than committing on tap) gives an explicit, reversible
     /// checkpoint before we rewrite the program.
     @State private var pendingPlan: BlockPlan?
@@ -46,7 +46,7 @@ struct PlanBlockSheet: View {
         switch mode {
         case .nextBlock:     return "Plan Block \(blockLabel)"
         case .replanCurrent: return "Re-plan Block \(blockLabel)"
-        case .buildInitial:  return "Your Starting Plan"
+        case .buildInitial:  return "Your starting plan"
         }
     }
     private var loadingTitle: String {
@@ -114,7 +114,7 @@ struct PlanBlockSheet: View {
             titleVisibility: .visible,
             presenting: pendingPlan
         ) { plan in
-            Button("Rewrite Program", role: .destructive) { commit(plan) }
+            Button("Rewrite program", role: .destructive) { commit(plan) }
             Button("Cancel", role: .cancel) { pendingPlan = nil }
         } message: { plan in
             Text(confirmationMessage(plan))
@@ -154,11 +154,11 @@ struct PlanBlockSheet: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, DS.Spacing.xl)
             Button { Task { await loadPlan() } } label: {
-                Label("Try Again", systemImage: "arrow.clockwise")
+                Label("Try again", systemImage: "arrow.clockwise")
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(Color.onAccent)
                     .padding(.horizontal, DS.Spacing.xl).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -247,8 +247,6 @@ struct PlanBlockSheet: View {
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 
     private func exerciseRow(_ ex: ExercisePlan) -> some View {
@@ -269,7 +267,8 @@ struct PlanBlockSheet: View {
                     .font(.system(.caption2))
                     .foregroundStyle(Color.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
-                if case .swapped(let from) = ex.change {
+                // A brand-new user has no old plan, so "Replaces Leg Curl" means nothing to them.
+                if mode != .buildInitial, case .swapped(let from) = ex.change {
                     Text("Replaces \(from)")
                         .font(.system(.caption2, weight: .semibold))
                         .foregroundStyle(Color.accent.opacity(0.85))
@@ -323,14 +322,16 @@ struct PlanBlockSheet: View {
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             Button { Task { await loadPlan() } } label: {
-                Label("Build My Plan", systemImage: "sparkles")
+                Label("Build my plan", systemImage: "sparkles")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
-            Text("Or tap Cancel to keep the standard template.")
-                .font(.system(.caption2)).foregroundStyle(Color.textTertiary)
+            Button("Use the standard plan") { dismiss() }
+                .font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(Color.textSecondary)
+                .padding(.vertical, DS.Spacing.sm)
         }
         .padding(DS.Spacing.xl)
     }
@@ -342,16 +343,17 @@ struct PlanBlockSheet: View {
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(Color.textPrimary)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.surfaceElevated2, in: Capsule())
             }
             .buttonStyle(.plain)
 
-            Button { pendingPlan = plan } label: {
-                Text("Use This Plan")
+            // First run has nothing to overwrite, so skip the "can't be undone" warning.
+            Button { if mode == .buildInitial { commit(plan) } else { pendingPlan = plan } } label: {
+                Text("Use this plan")
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(Color.onAccent)
                     .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -364,7 +366,7 @@ struct PlanBlockSheet: View {
 
     private func loadPlan() async {
         guard let route = CoachKey.route else {
-            phase = .error("Add your Anthropic API key in Settings to plan with Coach.")
+            phase = .error("Add your Anthropic API key under You to plan with Coach.")
             return
         }
         phase = .loading
@@ -389,7 +391,7 @@ struct PlanBlockSheet: View {
                 maxTokens: 4096
             )
             guard let draft = CoachBlockPlanner.parse(response: text) else {
-                phase = .error("Coach returned an unexpected format. Tap Try Again.")
+                phase = .error("Coach returned an unexpected format. Tap Try again.")
                 return
             }
             switch BlockPlanValidator.validate(draft) {
@@ -397,7 +399,7 @@ struct PlanBlockSheet: View {
                 phase = .preview(plan, fixes: fixes)
                 Haptics.selection()
             case .rejected(let reason):
-                phase = .error("Coach's plan didn't pass the safety checks: \(reason) Tap Try Again for a new draft.")
+                phase = .error("Coach's plan didn't pass the safety checks: \(reason) Tap Try again for a new draft.")
             }
         } catch let error as CoachError {
             phase = .error(error.errorDescription ?? "Coach call failed.")

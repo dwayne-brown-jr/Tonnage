@@ -635,12 +635,15 @@ final class HealthKitManager {
 
     // MARK: Writes
 
-    func saveBodyMass(pounds: Double, date: Date = .now) async {
-        guard isAvailable, pounds > 0 else { return }
+    /// False when Health didn't take it (no write access, Health unavailable).
+    @discardableResult
+    func saveBodyMass(pounds: Double, date: Date = .now) async -> Bool {
+        guard isAvailable, pounds > 0 else { return false }
         let quantity = HKQuantity(unit: .pound(), doubleValue: pounds)
         let sample = HKQuantitySample(type: bodyMass, quantity: quantity, start: date, end: date)
-        try? await store.save(sample)
+        do { try await store.save(sample) } catch { return false }
         await loadBodyweight()
+        return true
     }
 
     /// True only if the workout actually reached Health — returns false when write access

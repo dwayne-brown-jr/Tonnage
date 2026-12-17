@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import TonnageCore
 
 /// Read-only detail for a logged MOVE activity — tap a row to open it. Shows what Tonnage
@@ -7,7 +8,9 @@ import TonnageCore
 struct ActivityDetailSheet: View {
     let activity: Activity
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @State private var shareItem: ShareImageItem?
+    @State private var confirmDelete = false
 
     /// The import path stamps this exact string into `detail`; treat it as provenance, not notes.
     private var isImported: Bool { activity.detail == "Imported from Apple Health" }
@@ -25,6 +28,17 @@ struct ActivityDetailSheet: View {
                         metricsGrid
                         if isImported { importedBadge }
                         if hasNotes { notesCard }
+                        Button(role: .destructive) {
+                            confirmDelete = true
+                        } label: {
+                            Label("Delete activity", systemImage: "trash")
+                                .font(.system(.subheadline, weight: .semibold))
+                                .foregroundStyle(Color.danger)
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .background(Color.danger.opacity(0.12), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, DS.Spacing.sm)
                     }
                     .padding(DS.Spacing.lg)
                     .padding(.bottom, DS.Spacing.xl)
@@ -50,6 +64,15 @@ struct ActivityDetailSheet: View {
         .presentationDragIndicator(.visible)
         .preferredColorScheme(.dark)
         .sheet(item: $shareItem) { ShareSheet(items: [$0.activityItem]) }
+        .confirmationDialog("Delete this activity?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                context.delete(activity)
+                context.saveOrReport()
+                Haptics.warning()
+                dismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        }
     }
 
     /// Share this activity as a branded card — same flow as a logged lift on TRAIN.
@@ -96,10 +119,10 @@ struct ActivityDetailSheet: View {
             stat("Duration", durationText, "")
             if let d = activity.distanceMiles, d > 0 {
                 stat("Distance", CoachEngine.fmt(d), "mi")
-                if let pace = paceText { stat("Avg Pace", pace, "/mi") }
+                if let pace = paceText { stat("Avg pace", pace, "/mi") }
             }
             if let c = activity.activeCalories, c > 0 {
-                stat("Active Cal", "\(c)", "cal")
+                stat("Active cal", "\(c)", "cal")
             }
             if let f = activity.flights, f > 0 {
                 stat("Flights", "\(f)", "")

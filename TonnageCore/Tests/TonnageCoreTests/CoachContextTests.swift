@@ -27,7 +27,7 @@ struct CoachContextTests {
         #expect(text.contains("bodyweight 179 lb"))
         #expect(text.contains("−1.5 lb"))
         #expect(text.contains("resting HR 54 bpm"))
-        #expect(text.contains("Barbell Bench Press 145×5 · 2 left")) // top set, not the lighter one
+        #expect(text.contains("Barbell Bench Press 145 × 5 · 2 left")) // top set, not the lighter one
         #expect(text.contains("felt strong"))
     }
 

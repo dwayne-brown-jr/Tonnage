@@ -29,7 +29,9 @@ struct ExerciseLogCard: View {
     private var prescription: String {
         if exercise.isCardio { return "\(exercise.repRange) · \(exercise.rpeTarget)" }
         if isTimedHold { return "\(exercise.prescribedSets) × \(exercise.repRange)" }
-        return "\(exercise.prescribedSets) × \(exercise.repRange) · \(CoachEngine.repsLeftTarget(from: exercise.rpeTarget)) left"
+        // A deload week leaves 4–5 in reserve whatever the plan's usual target says.
+        let left = store.isDeloadWeek ? "4–5" : CoachEngine.repsLeftTarget(from: exercise.rpeTarget)
+        return "\(exercise.prescribedSets) × \(exercise.repRange) · \(left) left"
     }
 
     var body: some View {
@@ -45,11 +47,8 @@ struct ExerciseLogCard: View {
             }
         }
         .padding(DS.Spacing.md)
-        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-                .strokeBorder(isExpanded ? Color.accent.opacity(0.35) : Color.hairline, lineWidth: DS.Stroke.hairline)
-        )
+        // Fill only: the open card stands out by being open, not by an outline.
+        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
         .sheet(isPresented: $showingDirections) {
             ExerciseDirectionsSheet(name: exercise.name, isCardio: exercise.isCardio,
                                     coachNote: exercise.prescriptionNotes)
@@ -88,24 +87,15 @@ struct ExerciseLogCard: View {
     /// Whole row toggles expand; the info button and ••• menu tap independently.
     private var header: some View {
         HStack(alignment: .center, spacing: DS.Spacing.xs) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: DS.Spacing.xs) {
-                    if exercise.isCompound { tag("Compound") }
-                    if exercise.isCardio { tag("Cardio") }
-                    if (exercise.supersetWithNext && store.nextExercise(after: exercise) != nil)
-                        || store.isSupersetContinuation(exercise) {
-                        tag("Superset")
-                    }
-                    if let p = progress, let chip = p.chipText {
-                        progressChip(chip, spoken: p.chipSpokenText ?? chip)
-                    }
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                eyebrow
                 Text(exercise.name)
-                    .font(.system(.headline, weight: .semibold))
+                    .font(.system(.title3, weight: .bold))
                     .foregroundStyle(Color.textPrimary)
                     .multilineTextAlignment(.leading)
                 Text(prescription)
-                    .font(DSFont.numberSm)
+                    .font(.system(.subheadline))
+                    .monospacedDigit()
                     .foregroundStyle(Color.textSecondary)
             }
             Spacer(minLength: DS.Spacing.xs)
@@ -130,28 +120,28 @@ struct ExerciseLogCard: View {
     private var actionsMenu: some View {
         Menu {
             if isLoaded {
-                Button { showingPlates = true } label: { Label("Plate Calculator", systemImage: "circle.hexagongrid.fill") }
+                Button { showingPlates = true } label: { Label("Plate calculator", systemImage: "circle.hexagongrid.fill") }
             }
-            Button { formMode = .edit } label: { Label("Edit Prescription", systemImage: "slider.horizontal.3") }
-            Button { formMode = .swap } label: { Label("Swap Exercise", systemImage: "arrow.triangle.2.circlepath") }
+            Button { formMode = .edit } label: { Label("Edit prescription", systemImage: "slider.horizontal.3") }
+            Button { formMode = .swap } label: { Label("Swap exercise", systemImage: "arrow.triangle.2.circlepath") }
             if exercise.supersetWithNext {
                 Button { withAnimation(DS.spring) { store.toggleSuperset(exercise) } } label: {
-                    Label("Unlink Superset", systemImage: "scissors")
+                    Label("Unlink superset", systemImage: "scissors")
                 }
             } else if store.canSupersetWithNext(exercise) {
                 Button { withAnimation(DS.spring) { store.toggleSuperset(exercise) } } label: {
-                    Label("Superset with Next", systemImage: "link")
+                    Label("Superset with next", systemImage: "link")
                 }
             }
             Divider()
             if store.canMoveExercise(exercise, by: -1) {
                 Button { withAnimation(DS.spring) { store.moveExercise(exercise, by: -1) } } label: {
-                    Label("Move Up", systemImage: "arrow.up")
+                    Label("Move up", systemImage: "arrow.up")
                 }
             }
             if store.canMoveExercise(exercise, by: 1) {
                 Button { withAnimation(DS.spring) { store.moveExercise(exercise, by: 1) } } label: {
-                    Label("Move Down", systemImage: "arrow.down")
+                    Label("Move down", systemImage: "arrow.down")
                 }
             }
             Divider()
@@ -176,6 +166,40 @@ struct ExerciseLogCard: View {
         .buttonStyle(.plain)
     }
 
+    /// "COMPOUND · SUPERSET  ↗ +10 LB": one small tracked line instead of a row of pills.
+    @ViewBuilder private var eyebrow: some View {
+        let kinds = [
+            exercise.isCompound ? "Compound" : nil,
+            exercise.isCardio ? "Cardio" : nil,
+            ((exercise.supersetWithNext && store.nextExercise(after: exercise) != nil)
+                || store.isSupersetContinuation(exercise)) ? "Superset" : nil,
+        ].compactMap { $0 }
+        let gain = progress?.chipText
+        if !kinds.isEmpty || gain != nil {
+            let kindText = Text(kinds.joined(separator: " · ").uppercased()).foregroundStyle(Color.accent)
+            let gainText = gain.map {
+                Label($0.uppercased(), systemImage: "arrow.up.right")
+                    .labelStyle(.titleAndIcon)
+                    .foregroundStyle(Color.textSecondary)
+                    .accessibilityLabel(progress?.chipSpokenText ?? $0)
+            }
+            // One line when it fits; otherwise the gain drops under the kinds rather than truncating.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: DS.Spacing.sm) {
+                    if !kinds.isEmpty { kindText }
+                    gainText
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    if !kinds.isEmpty { kindText }
+                    gainText
+                }
+            }
+            .font(.system(.caption2, weight: .bold))
+            .tracking(0.8)
+            .lineLimit(1)
+        }
+    }
+
     private var progressBadge: some View {
         let done = exercise.completedSetCount                                    // working, completed
         let total = (exercise.sets ?? []).filter { !$0.isWarmup }.count          // working sets only
@@ -192,23 +216,6 @@ struct ExerciseLogCard: View {
     /// This block's week-by-week top sets (nil for cardio and timed holds).
     private var progress: BlockProgress? { store.blockProgress(for: exercise) }
 
-    /// "+15 lb": a neutral bordered chip so this block's gain reads at a glance, apart from the
-    /// green category tags beside it.
-    private func progressChip(_ text: String, spoken: String) -> some View {
-        HStack(spacing: 3) {
-            Image(systemName: "arrow.up.right").font(.system(.caption2, weight: .bold))
-            Text(text).font(.system(.caption2, weight: .semibold))
-        }
-        .foregroundStyle(Color.textPrimary)
-        .padding(.horizontal, 7)
-        .padding(.vertical, 2)
-        .background(Color.surfaceElevated2, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
-        .lineLimit(1)
-        .fixedSize()
-        .accessibilityLabel(spoken)
-    }
-
     /// The block so far: one bar per week for this exercise's top set, this week in green.
     /// Empty weeks keep their slot so W1–W5 always line up.
     private func weekBars(_ p: BlockProgress) -> some View {
@@ -218,14 +225,16 @@ struct ExerciseLogCard: View {
                 VStack(spacing: 4) {
                     if let weight = w.weight {
                         Text(weight > 0 ? CoachEngine.fmt(weight) : "\(w.reps ?? 0)r")
-                            .font(.system(.caption2, design: .monospaced, weight: .bold))
+                            .font(.system(.caption2, weight: .bold))
+                            .monospacedDigit()
                             .foregroundStyle(isCurrent ? Color.textPrimary : Color.textTertiary)
                             .lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(isCurrent && w.weight != nil ? Color.accent
-                              : (w.weight == nil ? Color.surfaceElevated2.opacity(0.5) : Color.surfaceElevated2))
-                        .frame(height: max(6, 40 * p.barFraction(w)))
+                    // Narrow pill bars, as in the reference progress charts.
+                    Capsule()
+                        .fill(w.weight == nil ? Color.surfaceElevated2
+                              : (isCurrent ? Color.accent : Color.textPrimary.opacity(0.85)))
+                        .frame(width: 16, height: max(6, 56 * p.barFraction(w)))
                     Text("W\(w.week)")
                         .font(.system(.caption2, weight: .semibold))
                         .foregroundStyle(isCurrent ? Color.textPrimary : Color.textTertiary)
@@ -233,7 +242,7 @@ struct ExerciseLogCard: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .frame(height: 72, alignment: .bottom)
+        .frame(height: 92, alignment: .bottom)
         .animation(DS.spring, value: p)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Top set by week: " + p.weeks.compactMap { w in
@@ -241,30 +250,29 @@ struct ExerciseLogCard: View {
         }.joined(separator: ", "))
     }
 
-    private func tag(_ text: String) -> some View {
-        Text(text)
-            .font(.system(.caption2, weight: .semibold))
-            .foregroundStyle(Color.accent)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(Color.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: DS.Radius.sm))
-    }
-
     // MARK: Expanded
 
     private var expandedBody: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             if let p = progress, p.hasHistory { weekBars(p) }
-            if let call = guidance?.call { coachsCallBanner(call) }
-            if let last = guidance?.last { lastWeekLine(last) }
+            if guidance?.call != nil || guidance?.last != nil {
+                coachsCall(guidance?.call, last: guidance?.last)
+            }
             if !exercise.prescriptionNotes.isEmpty {
-                Label(exercise.prescriptionNotes, systemImage: "text.alignleft")
+                Text(exercise.prescriptionNotes)
                     .font(.system(.caption))
-                    .foregroundStyle(Color.textSecondary)
-                    .labelStyle(.titleAndIcon)
+                    .foregroundStyle(Color.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Divider().overlay(Color.hairline)
+
+            if store.needsStartingWeight(exercise) {
+                Label(store.startingWeightHint, systemImage: "scalemass")
+                    .font(.system(.caption, weight: .medium))
+                    .foregroundStyle(Color.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             if !loggingTipSeen && isLoaded { loggingTipBanner }
 
@@ -297,12 +305,12 @@ struct ExerciseLogCard: View {
                 Button {
                     store.addSet(to: exercise)
                 } label: {
-                    Label("Add Set", systemImage: "plus")
+                    Label("Add set", systemImage: "plus")
                         .font(.system(.subheadline, weight: .semibold))
-                        .foregroundStyle(Color.accent)
+                        .foregroundStyle(Color.textPrimary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, DS.Spacing.sm)
-                        .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.sm))
+                        .background(Color.surfaceElevated2, in: Capsule())
                 }
                 .buttonStyle(.plain)
 
@@ -312,12 +320,12 @@ struct ExerciseLogCard: View {
                     Button {
                         withAnimation(DS.spring) { store.addWarmupRamp(to: exercise) }
                     } label: {
-                        Label("Warm-up Ramp", systemImage: "flame")
+                        Label("Warm-up ramp", systemImage: "flame")
                             .font(.system(.subheadline, weight: .semibold))
-                            .foregroundStyle(Color.accent)
+                            .foregroundStyle(Color.textPrimary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, DS.Spacing.sm)
-                            .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.sm))
+                            .background(Color.surfaceElevated2, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Adds warm-up sets stepping up to your working weight")
@@ -330,8 +338,8 @@ struct ExerciseLogCard: View {
     /// tappable set-to-set cue, and the long-press warm-up toggle.
     private var loggingTipBanner: some View {
         HStack(alignment: .top, spacing: DS.Spacing.sm) {
-            Image(systemName: "lightbulb.fill")
-                .font(.system(.footnote, weight: .bold)).foregroundStyle(Color.accent)
+            Image(systemName: "lightbulb")
+                .font(.system(.footnote, weight: .semibold)).foregroundStyle(Color.textSecondary)
             VStack(alignment: .leading, spacing: 3) {
                 Text("How logging works")
                     .font(.system(.caption, weight: .bold)).foregroundStyle(Color.textPrimary)
@@ -346,12 +354,12 @@ struct ExerciseLogCard: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(.caption2, weight: .bold)).foregroundStyle(Color.textTertiary)
-                    .padding(4).contentShape(Rectangle())
+                    .padding(4).padding(10).contentShape(Rectangle()).padding(-10)
             }
             .buttonStyle(.plain)
         }
         .padding(DS.Spacing.sm)
-        .background(Color.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: DS.Radius.sm))
+        .background(Color.surfaceElevated2, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
     }
 
     private func toggleComplete(_ set: LoggedSet) {
@@ -386,7 +394,8 @@ struct ExerciseLogCard: View {
     /// Last week's matching working set for the set at `index` (warm-ups don't consume
     /// a ghost slot, so working set N always lines up with last week's working set N).
     private func ghost(forIndex index: Int) -> LastTopSet? {
-        guard isLoaded, let lastSets = guidance?.lastSets, !lastSets.isEmpty else { return nil }
+        // In a deload, last week's numbers are the load to avoid: don't offer them.
+        guard isLoaded, !store.isDeloadWeek, let lastSets = guidance?.lastSets, !lastSets.isEmpty else { return nil }
         let sets = exercise.orderedSets
         guard index < sets.count, !sets[index].isWarmup, !sets[index].isDropSet else { return nil }
         let workingIndex = sets.prefix(index + 1).filter { !$0.isWarmup && !$0.isDropSet }.count - 1
@@ -407,8 +416,9 @@ struct ExerciseLogCard: View {
     /// The previous completed working set's logged effort — powers the "same as last
     /// set" shortcut in the reps-left menu.
     private func previousRPE(forIndex index: Int) -> Double? {
-        guard isLoaded, index > 0 else { return nil }
         let sets = exercise.orderedSets
+        // A row can outlive its set for one pass (deload trims sets), so bounds-check.
+        guard isLoaded, index > 0, index < sets.count else { return nil }
         let prev = sets[..<index].last { $0.completed && !$0.isWarmup }
         return prev?.rpe
     }
@@ -430,6 +440,7 @@ struct ExerciseLogCard: View {
         let load = LoadProfile.forExercise(named: exercise.name, isCompound: exercise.isCompound)
         let cue = CoachEngine.nextSetCue(loggedRPE: rpe, targetRPE: target, isCompound: exercise.isCompound,
                                          holdProgression: store.readinessHoldsProgression,
+                                         isDeload: store.isDeloadWeek,
                                          increment: load.increment(from: prev.weight),
                                          isBodyweight: prev.weight <= 0)
         let next = prev.weight + cue.weightDeltaLb
@@ -457,7 +468,7 @@ struct ExerciseLogCard: View {
             .foregroundStyle(cueForeground(cue.direction))
             .padding(.horizontal, DS.Spacing.sm)
             .padding(.vertical, 5)
-            .background(cueBackground(cue.direction), in: RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+            .background(cueBackground(cue.direction), in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(!canApply)
@@ -485,50 +496,49 @@ struct ExerciseLogCard: View {
         }
     }
 
-    private func coachsCallBanner(_ call: CoachsCall) -> some View {
-        HStack(alignment: .top, spacing: DS.Spacing.sm) {
-            Image(systemName: emphasisIcon(call.emphasis))
-                .font(.system(.subheadline, weight: .bold))
-                .foregroundStyle(Color.accent)
-                .symbolRenderingMode(.hierarchical)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Coach's call").dsLabel()
-                Text(call.headline)
-                    .font(.system(.subheadline, weight: .medium))
-                    .foregroundStyle(Color.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
+    /// "COACH'S CALL" eyebrow, the call itself, and last week's top set under it: plain
+    /// text on the card, with lime only on the direction glyph.
+    private func coachsCall(_ call: CoachsCall?, last: LastTopSet?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("COACH'S CALL")
+                .font(.system(.caption2, weight: .bold)).tracking(0.8)
+                .foregroundStyle(Color.textTertiary)
+            if let call {
+                HStack(alignment: .firstTextBaseline, spacing: DS.Spacing.xs) {
+                    Image(systemName: emphasisIcon(call.emphasis))
+                        .font(.system(.subheadline, weight: .bold))
+                        .foregroundStyle(Color.accent)
+                    Text(call.headline)
+                        .font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(Color.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if let last {
+                Text(lastWeekText(last))
+                    .font(.system(.caption))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(DS.Spacing.sm)
-        .background(Color.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: DS.Radius.sm))
-        .overlay(alignment: .leading) {
-            Rectangle().fill(Color.accent).frame(width: 2)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.sm, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
-    private func lastWeekLine(_ last: LastTopSet) -> some View {
-        HStack(spacing: DS.Spacing.xs) {
-            Text("Last wk").dsLabel()
-            Text("\(CoachEngine.fmt(last.weight)) × \(last.reps)")
-                .font(DSFont.numberSm)
-                .foregroundStyle(Color.textSecondary)
-            if let rpe = last.rpe {
-                Text("· \(CoachEngine.repsLeftLabel(fromRPE: rpe)) left")
-                    .font(DSFont.numberSm)
-                    .foregroundStyle(Color.textTertiary)
-            }
-        }
+    private func lastWeekText(_ last: LastTopSet) -> String {
+        var text = "Last week \(CoachEngine.fmt(last.weight)) × \(last.reps)"
+        if let rpe = last.rpe { text += " · \(CoachEngine.repsLeftLabel(fromRPE: rpe)) left" }
+        return text
     }
 
     private func emphasisIcon(_ e: CoachsCall.Emphasis) -> String {
         switch e {
-        case .ramp:     "arrow.up.forward.circle.fill"
-        case .progress: "chart.line.uptrend.xyaxis"
-        case .hold:     "equal.circle.fill"
-        case .deload:   "arrow.down.circle.fill"
-        case .neutral:  "info.circle.fill"
+        case .ramp:     "arrow.up.forward"
+        case .progress: "arrow.up.right"
+        case .hold:     "equal"
+        case .deload:   "arrow.down.right"
+        case .neutral:  "info.circle"
         }
     }
 }
+

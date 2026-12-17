@@ -17,7 +17,7 @@ struct InfoPopoverButton: View {
                 .font(.system(.caption, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
                 .padding(4)
-                .contentShape(Rectangle())
+                .padding(10).contentShape(Rectangle()).padding(-10)   // ~44pt target, same layout
         }
         .buttonStyle(.plain)
         .accessibilityLabel("About \(title)")

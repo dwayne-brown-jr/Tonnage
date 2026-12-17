@@ -53,6 +53,7 @@ struct TrainView: View {
     /// The full-screen workout player; `summary` opens it straight on the finish screen.
     @State private var player: PlayerRoute?
     @State private var detailDay: DayRef?
+    @State private var backdateBlocked = false
 
     private var program: Program? { programs.first }
     private var sessions: [SessionTemplate] { program?.orderedSessions ?? [] }
@@ -155,18 +156,36 @@ struct TrainView: View {
         }
         .sheet(item: $shareItem) { ShareSheet(items: [$0.activityItem]) }
         .sheet(item: $detailDay) { ref in
-            DayDetailSheet(day: ref.date, workouts: allWorkouts, activities: activities)
+            DayDetailSheet(day: ref.date, workouts: allWorkouts, activities: activities,
+                           onLogWorkout: { logWorkout(on: $0) },
+                           onLogRest: { type, day in
+                               store.logRestDay(block: selectedBlock, week: week, dayType: type, date: day)
+                               reload()   // logging points the store at the rest entry; put Today back
+                           })
+                .environment(health)
         }
-        .fullScreenCover(item: $player) { route in
+        .alert("Finish your current workout first", isPresented: $backdateBlocked) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("You already have sets logged in this session. Finish it, or change its day with Workout date below the exercise list.")
+        }
+        .fullScreenCover(item: $player, onDismiss: {
+            // Opened for a past day but nothing was logged: don't leave the session stuck there.
+            if let w = store.workout, w.dayType == .lift, w.completedSetCount == 0,
+               !Calendar.current.isDateInToday(w.date) {
+                w.date = .now
+                store.save()
+            }
+        }) { route in
             WorkoutPlayerView(store: store,
-                              weekLabel: "Week \(week) of 5",
+                              weekLabel: heroWeekLabel,
                               startAtSummary: route == .summary)
                 .environment(restTimer)   // covers don't reliably inherit @Observable env
                 .environment(health)
         }
         .confirmationDialog("Start Block \(String(format: "%02d", currentBlock + 1))?",
                             isPresented: $confirmNewBlock, titleVisibility: .visible) {
-            Button("Start Empty Block", role: .destructive) { startNewBlock() }
+            Button("Start empty block", role: .destructive) { startNewBlock() }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Moves you to a fresh empty Block \(String(format: "%02d", currentBlock + 1)), Week 1. Your current block is kept — switch back anytime from the block menu.")
@@ -193,10 +212,10 @@ struct TrainView: View {
                 shareItem = ShareImageItem(image: img, title: shareTitle(workout))
             }
         } label: {
-            Label("Share Workout", systemImage: "square.and.arrow.up")
+            Label("Share workout", systemImage: "square.and.arrow.up")
                 .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.accent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.sm)
-                .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                .background(Color.accent.opacity(0.12), in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -221,7 +240,7 @@ struct TrainView: View {
             if dayType == .lift, let workout = store.workout, let session {
                 SessionHeroCard(sessionName: session.name,
                                 focus: session.subtitle,
-                                weekLabel: "Week \(week) of 5",
+                                weekLabel: heroWeekLabel,
                                 exerciseCount: workout.orderedExercises.count,
                                 doneSets: workout.orderedExercises.reduce(0) { $0 + $1.orderedSets.filter(\.completed).count },
                                 totalSets: workout.orderedExercises.reduce(0) { $0 + $1.orderedSets.count }) {
@@ -269,6 +288,9 @@ struct TrainView: View {
                     date: $restDate,
                     onLog: {
                         store.logRestDay(block: selectedBlock, week: week, dayType: dayType, date: restDate)
+                    },
+                    onUndo: {
+                        withAnimation(DS.snappySpring) { store.removeRestDay(block: selectedBlock, date: restDate) }
                     },
                     onBackToWorkout: {
                         withAnimation(DS.snappySpring) { dayType = .lift }
@@ -331,12 +353,12 @@ struct TrainView: View {
                     layoffAcknowledgedDays = layoff.days
                     startNewBlock()
                 } label: {
-                    Text("Start a Fresh Block")
+                    Text("Start a fresh block")
                         .font(.system(.subheadline, weight: .bold))
                         .foregroundStyle(Color.onAccent)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, DS.Spacing.sm)
-                        .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                        .background(Color.accent, in: Capsule())
                 }
                 .buttonStyle(.plain)
 
@@ -344,7 +366,7 @@ struct TrainView: View {
                     Haptics.selection()
                     withAnimation(DS.spring) { layoffAcknowledgedDays = layoff.days }
                 } label: {
-                    Text("Pick Up Where I Left Off")
+                    Text("Pick up where I left off")
                         .font(.system(.subheadline, weight: .semibold))
                         .foregroundStyle(Color.textSecondary)
                         .frame(maxWidth: .infinity)
@@ -360,9 +382,7 @@ struct TrainView: View {
         }
         .padding(DS.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.accent.opacity(0.35), lineWidth: 1))
+        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
         .transition(.opacity.combined(with: .move(edge: .top)))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Welcome back. It has been \(layoff.summary). Loads reduced to about \(layoff.loadPercent) percent.")
@@ -382,15 +402,16 @@ struct TrainView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Button("End") { setDeload(false) }
-                .font(.system(.caption, weight: .bold))
-                .foregroundStyle(Color.accent)
-                .buttonStyle(.plain)
+            Button { setDeload(false) } label: {
+                Text("End")
+                    .font(.system(.caption, weight: .bold))
+                    .foregroundStyle(Color.accent)
+                    .padding(14).contentShape(Rectangle()).padding(-14)
+            }
+            .buttonStyle(.plain)
         }
-        .padding(DS.Spacing.sm)
-        .background(Color.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
-            .strokeBorder(Color.accent.opacity(0.35), lineWidth: 1))
+        .padding(DS.Spacing.md)
+        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Early deload active this week. Loads cut to about 60 percent.")
     }
@@ -403,7 +424,7 @@ struct TrainView: View {
             Image(systemName: "calendar")
                 .font(.system(.footnote, weight: .semibold))
                 .foregroundStyle(Color.textTertiary)
-            Text("Workout Date").dsLabel()
+            Text("Workout date").dsLabel()
             Spacer()
             DatePicker("", selection: Binding(get: { workout.date },
                                               set: { workout.date = $0; store.save() }),
@@ -424,11 +445,11 @@ struct TrainView: View {
             Haptics.selection()
             showAddExercise = true
         } label: {
-            Label("Add Exercise", systemImage: "plus.circle.fill")
+            Label("Add exercise", systemImage: "plus.circle.fill")
                 .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.accent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                .background(Color.accent.opacity(0.10), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
+                .background(Color.accent.opacity(0.10), in: Capsule())
+                .overlay(Capsule()
                     .strokeBorder(Color.accent.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
         }
         .buttonStyle(.plain)
@@ -437,11 +458,11 @@ struct TrainView: View {
 
     private var planNextBlockButton: some View {
         Button { showPlanBlock = true } label: {
-            Label("Plan Block \(String(format: "%02d", currentBlock + 1)) with Coach", systemImage: "brain.head.profile")
+            Label("Plan block \(String(format: "%02d", currentBlock + 1)) with Coach", systemImage: "brain.head.profile")
                 .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.accent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                .background(Color.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
+                .background(Color.accent.opacity(0.12), in: Capsule())
+                .overlay(Capsule()
                     .strokeBorder(Color.accent.opacity(0.4), lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -452,8 +473,8 @@ struct TrainView: View {
     private var largeHeader: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             TodayGreeting { blockMenu }
-            WeekDayStrip(workouts: allWorkouts)
-            WeekSelector(week: $week)
+            WeekDayStrip(workouts: allWorkouts) { detailDay = DayRef(date: $0) }
+            WeekSelector(week: $week, deloaded: deloadActive)
             DayTypeToggle(dayType: $dayType)
         }
         .padding(.top, DS.Spacing.sm)
@@ -498,23 +519,23 @@ struct TrainView: View {
             if dayType == .lift && week < 5 {
                 if deloadActive {
                     Button { setDeload(false) } label: {
-                        Label("End Early Deload", systemImage: "arrow.uturn.backward.circle")
+                        Label("End deload early", systemImage: "arrow.uturn.backward.circle")
                     }
                 } else {
                     Button { setDeload(true) } label: {
-                        Label("Deload This Week", systemImage: "arrow.down.circle")
+                        Label("Deload this week", systemImage: "arrow.down.circle")
                     }
                 }
             }
             Button { showPlanBlock = true } label: {
-                Label("Plan Block \(String(format: "%02d", currentBlock + 1)) (Coach)",
+                Label("Plan block \(String(format: "%02d", currentBlock + 1)) with Coach",
                       systemImage: "brain.head.profile")
             }
             Button { showReplanBlock = true } label: {
-                Label("Re-plan This Block (Coach)", systemImage: "arrow.triangle.2.circlepath")
+                Label("Re-plan this block with Coach", systemImage: "arrow.triangle.2.circlepath")
             }
             Button(role: .destructive) { confirmNewBlock = true } label: {
-                Label("Start Empty Block", systemImage: "plus.circle")
+                Label("Start empty block", systemImage: "plus.circle")
             }
         } label: {
             HStack(spacing: 3) {
@@ -525,6 +546,7 @@ struct TrainView: View {
                     .font(.system(.caption2, weight: .bold))
                     .foregroundStyle(Color.textTertiary)
             }
+            .padding(12).contentShape(Rectangle()).padding(-12)
         }
     }
 
@@ -556,7 +578,7 @@ struct TrainView: View {
                     }
                 }
             } label: {
-                Label(sessionSaved ? "Saved to Apple Health" : "Save Session to Apple Health",
+                Label(sessionSaved ? "Saved to Apple Health" : "Save session to Apple Health",
                       systemImage: sessionSaved ? "checkmark.circle.fill" : "heart.fill")
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(sessionSaved ? Color.success : Color.onAccent)
@@ -573,7 +595,7 @@ struct TrainView: View {
                 Button {
                     if let url = URL(string: "x-apple-health://") { openURL(url) }
                 } label: {
-                    Text("Couldn't save. Allow Workouts in Health → Sharing → Tonnage — tap to open Health.")
+                    Text("Couldn't save. Allow Workouts in the Health app (your picture › Apps › Tonnage). Tap to open Health.")
                         .font(.system(.caption2)).foregroundStyle(Color.accent)
                         .multilineTextAlignment(.center)
                 }
@@ -612,12 +634,26 @@ struct TrainView: View {
     private static let fuelLogURL = URL(string: "tonnagefuel://log?slot=postWorkout")!
     private var canOpenFuel: Bool { UIApplication.shared.canOpenURL(Self.fuelLogURL) }
 
+    private var heroWeekLabel: String { deloadActive ? "Week \(week) · Deload" : "Week \(week) of 5" }
+
     private var deloadActive: Bool { deloadOverrideKey == "\(selectedBlock):\(week)" }
 
     private func setDeload(_ on: Bool) {
         deloadOverrideKey = on ? "\(selectedBlock):\(week)" : ""
         // onChange(of: deloadOverrideKey) reloads + re-prefills untouched sets.
         if on { Haptics.success() } else { Haptics.impact(.rigid) }
+    }
+
+    /// "Log a workout" from a past day: the next session in the plan, dated to that day.
+    private func logWorkout(on day: Date) {
+        if dayType != .lift { dayType = .lift }   // onChange reloads the lift session
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            guard let w = store.workout, w.dayType == .lift else { return }
+            let sameDay = Calendar.current.isDate(w.date, inSameDayAs: day)
+            if w.completedSetCount > 0 && !sameDay { backdateBlocked = true; return }
+            if !sameDay { w.date = day; store.save() }
+            player = .play
+        }
     }
 
     private func reload() {
@@ -718,11 +754,12 @@ private struct RestDayView: View {
     let isLogged: Bool
     @Binding var date: Date
     let onLog: () -> Void
+    let onUndo: () -> Void
     let onBackToWorkout: () -> Void
 
     private var isToday: Bool { Calendar.current.isDateInToday(date) }
     private var dayLabel: String {
-        isToday ? "Today"
+        isToday ? "today"
                 : date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 
@@ -734,7 +771,7 @@ private struct RestDayView: View {
                 .foregroundStyle(Color.accent)
 
             VStack(spacing: DS.Spacing.xs) {
-                Text(dayType == .activeRest ? "Active Recovery" : "Full Rest")
+                Text(dayType == .activeRest ? "Active recovery" : "Full rest")
                     .font(DSFont.title)
                     .foregroundStyle(Color.textPrimary)
                 // "today" is wrong once the date picker is backdated — the button label
@@ -751,7 +788,7 @@ private struct RestDayView: View {
 
             // Pick the day this rest is for — defaults to today, or backdate a missed rest.
             HStack {
-                Text("Rest Day").dsLabel()
+                Text("Rest day").dsLabel()
                 Spacer()
                 DatePicker("", selection: $date, in: ...Date.now, displayedComponents: [.date])
                     .labelsHidden()
@@ -761,7 +798,7 @@ private struct RestDayView: View {
             .padding(.horizontal, DS.Spacing.sm)
 
             Button(action: onLog) {
-                Label(isLogged ? "Rest Logged for \(dayLabel)" : "Log Rest for \(dayLabel)",
+                Label(isLogged ? "Rest logged for \(dayLabel)" : "Log rest for \(dayLabel)",
                       systemImage: isLogged ? "checkmark.circle.fill" : "square.and.pencil")
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(isLogged ? Color.success : Color.onAccent)
@@ -775,10 +812,17 @@ private struct RestDayView: View {
             .buttonStyle(.plain)
             .disabled(isLogged)
 
+            if isLogged {
+                Button("Undo", action: onUndo)
+                    .font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(Color.textSecondary)
+                    .accessibilityLabel("Undo rest day")
+            }
+
             // Clear way back to logging lifts — subtle before you log, the obvious next
             // step (accent) once the rest is logged, so it's never a dead-end.
             Button(action: onBackToWorkout) {
-                Label("Back to Workout", systemImage: "arrow.uturn.backward")
+                Label("Back to workout", systemImage: "arrow.uturn.backward")
                     .font(.system(.subheadline, weight: .bold))
                     .foregroundStyle(isLogged ? Color.onAccent : Color.textSecondary)
                     .frame(maxWidth: isLogged ? .infinity : nil)
@@ -788,6 +832,7 @@ private struct RestDayView: View {
                         RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
                             .fill(isLogged ? Color.accent : Color.clear)
                     )
+                    .contentShape(RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
             }
             .buttonStyle(.plain)
         }
@@ -805,7 +850,7 @@ private struct SessionNotesField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-            Text("Session Notes").dsLabel()
+            Text("Session notes").dsLabel()
             TextField("How did it feel? Sleep, energy, pumps, niggles…",
                       text: $workout.notes, axis: .vertical)
                 .font(DSFont.body)

@@ -43,7 +43,8 @@ enum ProfileStore {
             startingPoint: StartingPoint(rawValue: d.string(forKey: Key.startingPoint) ?? "") ?? .unsure,
             priorityFocuses: focuses,
             daysPerWeek: d.integer(forKey: Key.daysPerWeek),
-            environment: TrainingEnvironment(rawValue: d.string(forKey: Key.environment) ?? "") ?? .fullGym
+            environment: TrainingEnvironment(rawValue: d.string(forKey: Key.environment) ?? "") ?? .fullGym,
+            experienceStated: ExperienceLevel(rawValue: d.string(forKey: Key.experience) ?? "") != nil
         )
     }
 

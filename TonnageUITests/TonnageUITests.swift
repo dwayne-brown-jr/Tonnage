@@ -30,15 +30,58 @@ final class TonnageUITests: XCTestCase {
         let app = launchedApp()
         let tabs = app.tabBars.firstMatch
         XCTAssertTrue(tabs.waitForExistence(timeout: 10), "Tab bar should appear")
-        for (tab, header) in [("Coach", "Coach"), ("Move", "Move"), ("Data", "Data")] {
+        for (tab, header) in [("Coach", "Coach"), ("Move", "Move"), ("Progress", "Progress")] {
             tabs.buttons[tab].tap()
             XCTAssertTrue(app.staticTexts[header].firstMatch.waitForExistence(timeout: 5),
                           "\(header) header should appear after tapping \(tab)")
         }
         // Train opens on the greeting, so its landmark is the session hero's action.
-        tabs.buttons["Train"].tap()
+        tabs.buttons["Today"].tap()
         XCTAssertTrue(app.buttons["train.hero.start"].waitForExistence(timeout: 5),
                       "Train should show the session hero after tapping Train")
+    }
+
+    /// The day-type toggle sits just above the session card. The card's photo once
+    /// overflowed its frame and swallowed taps on the toggle, so this walks the rest flow:
+    /// switch, log, undo, and back to the workout.
+    @MainActor
+    func testRestDayToggleLogAndUndo() throws {
+        let app = launchedApp()
+        XCTAssertTrue(app.buttons["train.hero.start"].waitForExistence(timeout: 10))
+        for type in ["Full rest", "Active rest"] {
+            app.buttons[type].firstMatch.tap()
+            let log = app.buttons["Log rest for today"]
+            XCTAssertTrue(log.waitForExistence(timeout: 5), "\(type) should show the log button")
+        }
+        app.buttons["Log rest for today"].tap()
+        XCTAssertTrue(app.buttons["Rest logged for today"].waitForExistence(timeout: 5))
+        app.buttons["Undo rest day"].tap()
+        XCTAssertTrue(app.buttons["Log rest for today"].waitForExistence(timeout: 5),
+                      "Undo should clear the logged rest day")
+        app.buttons["Back to workout"].tap()
+        XCTAssertTrue(app.buttons["train.hero.start"].waitForExistence(timeout: 5))
+    }
+
+    /// Tapping a day in the week strip offers to log a workout, an activity or a rest day
+    /// for it — the route for something you forgot to log at the time.
+    @MainActor
+    func testDaySheetLogsRestAndActivity() throws {
+        let app = launchedApp()
+        XCTAssertTrue(app.buttons["train.hero.start"].waitForExistence(timeout: 10))
+        app.buttons["train.day.today"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["day.log.workout"].waitForExistence(timeout: 5),
+                      "The day sheet should offer to log a workout")
+
+        app.buttons["day.log.rest"].tap()
+        app.buttons["Full rest"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Full rest"].waitForExistence(timeout: 5),
+                      "The logged rest day should appear on the day")
+        XCTAssertFalse(app.buttons["day.log.rest"].exists, "One rest day per day")
+
+        app.buttons["day.log.activity"].tap()
+        app.buttons["Walk"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Log activity"].waitForExistence(timeout: 5),
+                      "Picking an activity should open the entry sheet")
     }
 
     @MainActor
@@ -78,11 +121,11 @@ final class TonnageUITests: XCTestCase {
     @MainActor
     func testDataShowsSeededContent() throws {
         let app = launchedApp()
-        app.tabBars.firstMatch.buttons["Data"].tap()
+        app.tabBars.firstMatch.buttons["Progress"].tap()
         // Seeded demo data → DATA shows real cards, not the empty state.
         // Card labels render uppercased (`dsLabel`), and that's what accessibility reports.
-        XCTAssertTrue(app.staticTexts["This Week"].waitForExistence(timeout: 5),
-                      "DATA should show the This Week card with seeded data")
+        XCTAssertTrue(app.staticTexts["This week"].waitForExistence(timeout: 5),
+                      "DATA should show the This week card with seeded data")
         XCTAssertFalse(app.staticTexts["No Data Yet"].exists,
                        "DATA should not show the empty state when data is seeded")
     }

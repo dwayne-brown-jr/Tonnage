@@ -180,6 +180,9 @@ public struct CoachProfile: Sendable, Equatable {
     public var bodyweightLb: Int      // 0 = unset (HealthKit is preferred when available)
     public var goal: TrainingGoal
     public var experience: ExperienceLevel
+    /// False when the athlete skipped the question; the prompts then say so instead of
+    /// assuming the default (which made a brand-new user "return from a break").
+    public var experienceStated: Bool
     public var limitations: String    // injuries / things to train around
     public var startingPoint: StartingPoint
     public var priorityFocuses: [BodyFocus]   // muscles to bring up
@@ -191,7 +194,9 @@ public struct CoachProfile: Sendable, Equatable {
                 goal: TrainingGoal = .recomp, experience: ExperienceLevel = .returning,
                 limitations: String = "",
                 startingPoint: StartingPoint = .unsure, priorityFocuses: [BodyFocus] = [],
-                daysPerWeek: Int = 0, environment: TrainingEnvironment = .fullGym) {
+                daysPerWeek: Int = 0, environment: TrainingEnvironment = .fullGym,
+                experienceStated: Bool = true) {
+        self.experienceStated = experienceStated
         self.name = name
         self.ageYears = ageYears
         self.sex = sex
@@ -211,11 +216,24 @@ public struct CoachProfile: Sendable, Equatable {
     public var coachingClause: String {
         var parts: [String] = []
         if startingPoint != .unsure { parts.append("Starting point: \(startingPoint.coachPhrase)") }
-        if !priorityFocuses.isEmpty { parts.append("Wants to bring up: \(priorityFocuses.map(\.label).joined(separator: ", "))") }
+        if priorityFocuses.isEmpty {
+            parts.append("No priority muscles given, so keep volume balanced across the body")
+        } else {
+            parts.append("Wants to bring up: \(priorityFocuses.map(\.label).joined(separator: ", "))")
+        }
         if daysPerWeek > 0 { parts.append("Has \(daysPerWeek) training days/week") }
         parts.append("Trains in \(environment.coachPhrase)")
         return parts.joined(separator: ". ") + "."
     }
+
+    /// Experience for the prompts, honest about a skipped answer.
+    public var experiencePhrase: String {
+        experienceStated ? experience.coachPhrase
+            : "experience level not stated, so start conservatively and don't assume any training history"
+    }
+
+    /// Only what the athlete actually told us; the model must not fill gaps.
+    public static let noInventionRule = "Only use facts given here. Never invent the athlete's history, injuries, priorities or diet."
 
     /// Whether enough is set to personalize (a name is the minimum).
     public var isComplete: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty }

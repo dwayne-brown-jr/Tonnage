@@ -29,6 +29,7 @@ struct RootView: View {
     @State private var showSplitPicker = false
     @State private var showCoachingUpdate = false
     @State private var showBuildPlan = false
+    @State private var lastHealthImport = Date.distantPast
     @State private var showPlanReveal = false   // first-run payoff after the plan is built
     /// True only during the genuine first-run sequence, so the split picker is offered to
     /// new users but never auto-shown to people who onboarded before this feature.
@@ -41,7 +42,8 @@ struct RootView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             tabs
-            if restTimer.isVisible && !keyboardVisible {
+            // Hidden on Coach, where it would sit on the message box (the timer keeps running).
+            if restTimer.isVisible && !keyboardVisible && selection != .coach {
                 RestTimerBar()
                     .padding(.bottom, 64)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -70,7 +72,12 @@ struct RootView: View {
 #if DEBUG
                 if health.isDemoRecovery { return }
 #endif
-                Task { await health.refresh() }
+                Task {
+                    await health.refresh()
+                    // Also pick up a walk or ride recorded while the app sat in the background,
+                    // not only on a cold launch.
+                    if health.hasRequested { await importHealthWorkouts() }
+                }
             }
         }
         .task {
@@ -86,6 +93,13 @@ struct RootView: View {
                 // A named profile, or the profile cover opens over TRAIN and blocks every tap.
                 if !ProfileStore.isComplete { UserDefaults.standard.set("UI Test", forKey: ProfileStore.Key.name) }
                 DemoData.seedTrainingData(in: modelContext)
+                // Start every test run on the same screen: the first unlogged week (demo data
+                // seeds weeks 1–3), the first session, no deload. Otherwise whatever was left
+                // on screen by hand carries into the next run.
+                let defaults = UserDefaults.standard
+                defaults.set(4, forKey: "train.week")
+                defaults.set(0, forKey: "train.sessionIndex")
+                defaults.removeObject(forKey: "train.deloadOverride")
                 if ProcessInfo.processInfo.arguments.contains("-playerFixture") {
                     DemoData.applyPlayerFixture(in: modelContext)
                 }
@@ -120,7 +134,7 @@ struct RootView: View {
             if health.hasRequested {
                 await health.upgradeAuthorizationIfNeeded()   // prompt once for newly-added read types (temp, respiratory)
                 await health.refresh()
-                await health.importExternalWorkouts(into: modelContext)
+                await importHealthWorkouts()
             } else if OuraService.shared.isConnected {
                 await health.refresh()   // Oura-only users still get today's readiness
             }
@@ -198,6 +212,14 @@ struct RootView: View {
 
     /// Re-present a sheet shortly after another dismisses (a single live fullScreenCover
     /// at a time needs the gap, or the next one silently no-ops).
+    /// Pulls new cardio from Apple Health into Move. Launch and foreground both call this,
+    /// so it's spaced out: two imports racing each other could add the same workout twice.
+    private func importHealthWorkouts() async {
+        guard Date.now.timeIntervalSince(lastHealthImport) > 60 else { return }
+        lastHealthImport = .now
+        await health.importExternalWorkouts(into: modelContext)
+    }
+
     private func presentAfterDismiss(_ action: @escaping () -> Void) {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(350))
@@ -220,12 +242,12 @@ struct RootView: View {
             Tab(value: .train) {
                 TrainView()
             } label: {
-                Label { Text("Train") } icon: { Image.tabIcon("dumbbell.fill") }
+                Label { Text("Today") } icon: { Image.tabIcon("house") }
             }
             Tab(value: .coach) {
                 CoachView()
             } label: {
-                Label { Text("Coach") } icon: { Image.tabIcon("bubble.left.and.text.bubble.right.fill") }
+                Label { Text("Coach") } icon: { Image.tabIcon("bubble.left") }
             }
             Tab(value: .move) {
                 MoveView()
@@ -235,15 +257,16 @@ struct RootView: View {
             Tab(value: .data) {
                 DataView()
             } label: {
-                Label { Text("Data") } icon: { Image.tabIcon("chart.xyaxis.line") }
+                Label { Text("Progress") } icon: { Image.tabIcon("chart.bar") }
             }
             Tab(value: .settings) {
                 SettingsView()
             } label: {
-                Label { Text("Settings") } icon: { Image.tabIcon("gearshape.fill") }
+                Label { Text("You") } icon: { Image.tabIcon("person") }
             }
         }
-        .tint(.accent)
+        // Selected tab reads white on the bar's highlight; lime is kept for actions.
+        .tint(Color.textPrimary)
     }
 }
 
@@ -251,8 +274,9 @@ private extension Image {
     /// Tab-bar glyph at a fixed, smaller size. The iOS 26 tab bar re-sizes SF Symbols to its
     /// own (large) default and ignores font/scale modifiers, so render the symbol into a
     /// template bitmap it displays as-is — the tab tint still applies.
-    static func tabIcon(_ name: String, pointSize: CGFloat = 15) -> Image {
-        let config = UIImage.SymbolConfiguration(pointSize: pointSize, weight: .semibold)
+    static func tabIcon(_ name: String, pointSize: CGFloat = 16) -> Image {
+        // Thin outline glyphs, as in the reference design.
+        let config = UIImage.SymbolConfiguration(pointSize: pointSize, weight: .regular)
         guard let symbol = UIImage(systemName: name, withConfiguration: config) else {
             return Image(systemName: name)
         }

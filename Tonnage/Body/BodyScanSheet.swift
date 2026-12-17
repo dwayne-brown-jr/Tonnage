@@ -33,7 +33,7 @@ struct BodyScanSheet: View {
                 case .error(let m):   errorView(m)
                 }
             }
-            .navigationTitle("Estimate from Photo")
+            .navigationTitle("Estimate from photo")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -70,10 +70,10 @@ struct BodyScanSheet: View {
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 }
                 Button { Task { await analyze() } } label: {
-                    Label("Analyze Photo", systemImage: "sparkles")
+                    Label("Analyze photo", systemImage: "sparkles")
                         .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                         .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
-                        .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                        .background(Color.accent, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 Text("Uses the AI coach (and the shared key if you haven't added your own).")
@@ -141,7 +141,7 @@ struct BodyScanSheet: View {
 
     private var saveBar: some View {
         Button { commit() } label: {
-            Text("Save \(savableCount) Measurement\(savableCount == 1 ? "" : "s")")
+            Text("Save \(savableCount) measurement\(savableCount == 1 ? "" : "s")")
                 .font(.system(.headline, weight: .bold))
                 .foregroundStyle(savableCount == 0 ? Color.textSecondary : Color.onAccent)
                 .frame(maxWidth: .infinity).padding(.vertical, DS.Spacing.md)
@@ -165,10 +165,10 @@ struct BodyScanSheet: View {
             Text(message).font(DSFont.callout).foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center).padding(.horizontal, DS.Spacing.xl)
             Button { phase = .consent } label: {
-                Label("Try Again", systemImage: "arrow.clockwise")
+                Label("Try again", systemImage: "arrow.clockwise")
                     .font(.system(.subheadline, weight: .bold)).foregroundStyle(Color.onAccent)
                     .padding(.horizontal, DS.Spacing.xl).padding(.vertical, DS.Spacing.md)
-                    .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                    .background(Color.accent, in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -216,7 +216,7 @@ struct BodyScanSheet: View {
 
     private func analyze() async {
         guard let route = CoachKey.route else {
-            phase = .error("Add your Anthropic API key in Settings to use photo estimates.")
+            phase = .error("Add your Anthropic API key under You to use photo estimates.")
             return
         }
         phase = .loading

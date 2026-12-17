@@ -54,7 +54,6 @@ struct ProgressSection: View {
         }
         .padding(4)
         .background(Color.surfaceElevated, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
     }
 }
 
@@ -140,8 +139,6 @@ struct PeriodSoFarCard: View {
         }
         .padding(DS.Spacing.lg)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         .accessibilityElement(children: .combine)
         .onAppear { shown = true }
     }
@@ -223,8 +220,6 @@ struct PeriodBarsCard: View {
         }
         .padding(DS.Spacing.lg)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         .onAppear { shown = true }
     }
 }
@@ -304,8 +299,6 @@ struct MonthHeatmapCard: View {
         }
         .padding(DS.Spacing.lg)
         .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: DS.Radius.lg, style: .continuous)
-            .strokeBorder(Color.hairline, lineWidth: DS.Stroke.hairline))
         .onAppear { shown = true }
     }
 

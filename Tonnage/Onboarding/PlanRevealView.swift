@@ -9,6 +9,8 @@ struct PlanRevealView: View {
 
     private var profile: CoachProfile { ProfileStore.current }
     private var split: SplitPreset { ProfileStore.split }
+    /// Set once they've been through the Health prompt (HealthKit hides whether they said yes).
+    @AppStorage("hk.requested") private var healthRequested = false
 
     var body: some View {
         ZStack {
@@ -33,20 +35,22 @@ struct PlanRevealView: View {
 
                 VStack(alignment: .leading, spacing: DS.Spacing.md) {
                     revealRow("square.grid.2x2.fill", "\(split.label) — \(split.daysPerWeek) days a week")
-                    revealRow("scope", "Every lift comes pre-loaded with a suggested weight off your own top sets — no guessing what to put on the bar.")
+                    revealRow("scope", "Log your first week and every lift after that comes pre-loaded with a suggested weight from your own sets.")
                     revealRow("chart.line.uptrend.xyaxis", "5-week blocks: Week 1 eases you in, and by Week 4 you're chasing true top sets — built for \(goalText).")
-                    revealRow("waveform.path.ecg", "Each morning it reads your recovery and holds or pushes your loads to match.")
+                    revealRow("waveform.path.ecg", healthRequested
+                              ? "Each morning it reads your recovery and holds or pushes your loads to match."
+                              : "Connect Apple Health under You and it will hold or push your loads to match your recovery.")
                 }
 
                 Spacer(minLength: 0)
 
                 Button(action: onFinish) {
-                    Text("Start Training")
+                    Text("Start training")
                         .font(.system(.headline, weight: .bold))
                         .foregroundStyle(Color.onAccent)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, DS.Spacing.md)
-                        .background(Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+                        .background(Color.accent, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }

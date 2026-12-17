@@ -17,8 +17,14 @@ enum DemoData {
     /// hold and a cardio finisher. Only the program's templates change; run it after seeding.
     @MainActor
     static func applyPlayerFixture(in context: ModelContext) {
-        guard let program = try? context.fetch(FetchDescriptor<Program>()).first,
-              let session = program.orderedSessions.first else { return }
+        guard let program = try? context.fetch(FetchDescriptor<Program>()).first else { return }
+        // Every session, so the test doesn't depend on which one the demo data puts up next.
+        for session in program.orderedSessions { applyPlayerFixture(to: session, in: context) }
+        wantsDropSet = true
+        context.saveOrReport()
+    }
+
+    private static func applyPlayerFixture(to session: SessionTemplate, in context: ModelContext) {
         let templates = session.orderedExercises
         if templates.count > 2 {
             templates[1].supersetWithNext = true
@@ -39,8 +45,6 @@ enum DemoData {
             context.insert(stairs)
             stairs.session = session
         }
-        wantsDropSet = true
-        context.saveOrReport()
     }
 
     /// Wipes existing logged data, then seeds 3 weeks of workouts + a few cardio sessions

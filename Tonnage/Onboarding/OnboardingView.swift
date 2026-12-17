@@ -181,7 +181,7 @@ struct OnboardingView: View {
                         splitRow(spec.name, spec.focus)
                     }
                 }
-                bodyText("Currently \(split.label) (\(split.daysPerWeek) days/week) — set it anytime from Settings → Training Split.")
+                bodyText("Currently \(split.label) (\(split.daysPerWeek) days/week) — change it anytime under You.")
             }
         }
     }

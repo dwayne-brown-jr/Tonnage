@@ -119,6 +119,7 @@ struct DataView: View {
         .sheet(isPresented: $showWorkoutPicker) { WorkoutPickerSheet(workouts: shareableWorkouts) }
         .sheet(item: $detailDay) { ref in
             DayDetailSheet(day: ref.date, workouts: workouts, activities: activities)
+                .environment(health)
         }
     }
 

@@ -20,8 +20,9 @@ struct ActivityEntrySheet: View {
     /// for a day the app didn't auto-import (e.g. a bike ride from Apple Fitness).
     @State private var date: Date = .now
 
-    init(kind: ActivityKind) {
+    init(kind: ActivityKind, date: Date = .now) {
         self.kind = kind
+        _date = State(initialValue: date)
         _name = State(initialValue: kind == .custom ? "" : kind.label)
     }
 

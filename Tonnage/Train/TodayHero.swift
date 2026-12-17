@@ -108,6 +108,7 @@ struct WeekDayStrip: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityAddTraits(day <= .now && onSelect != nil ? .isButton : [])
                 .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).month().day()))
+                .accessibilityIdentifier(isToday ? "train.day.today" : "train.day")
                 .accessibilityValue((isToday ? "Today. " : "") + (done ? "Trained" : (rest ? "Rest day" : "No lift logged")))
             }
         }

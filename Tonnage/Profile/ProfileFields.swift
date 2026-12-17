@@ -19,13 +19,21 @@ struct ProfileFields: View {
     private var goal: TrainingGoal { TrainingGoal(rawValue: goalRaw) ?? .recomp }
     private var experience: ExperienceLevel? { ExperienceLevel(rawValue: experienceRaw) }
 
+    // The text fields type into local drafts and save through on every change. Bound straight
+    // to saved settings, each keystroke re-rendered the screen under the field and fast typing
+    // lost letters ("Sam" saved as "Sm").
+    @State private var nameDraft = ""
+    @State private var limitationsDraft = ""
+    @State private var draftsLoaded = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.lg) {
             field("Your name") {
-                TextField("First name", text: $name)
+                TextField("First name", text: $nameDraft)
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
                     .modifier(InputStyle())
+                    .onChange(of: nameDraft) { _, new in if name != new { name = new } }
             }
 
             HStack(alignment: .top, spacing: DS.Spacing.md) {
@@ -69,10 +77,15 @@ struct ProfileFields: View {
             CoachingIntakeFields()
 
             field("Anything to train around?") {
-                TextField("Injuries, limitations, things to avoid…", text: $limitations, axis: .vertical)
+                TextField("Injuries, limitations, things to avoid…", text: $limitationsDraft, axis: .vertical)
                     .lineLimit(2...4)
                     .modifier(InputStyle())
+                    .onChange(of: limitationsDraft) { _, new in if limitations != new { limitations = new } }
             }
+        }
+        .onAppear {
+            guard !draftsLoaded else { return }
+            nameDraft = name; limitationsDraft = limitations; draftsLoaded = true
         }
     }
 

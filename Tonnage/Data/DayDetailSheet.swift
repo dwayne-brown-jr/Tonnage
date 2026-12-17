@@ -9,7 +9,13 @@ struct DayDetailSheet: View {
     let day: Date
     let workouts: [LoggedWorkout]
     let activities: [Activity]
+    /// Start (or continue) the next lift session with this day as its date. Today screen only.
+    var onLogWorkout: ((Date) -> Void)? = nil
+    /// Log a rest day for this day. Today screen only.
+    var onLogRest: ((DayType, Date) -> Void)? = nil
 
+    @Environment(HealthKitManager.self) private var health: HealthKitManager?
+    @State private var entryKind: ActivityKind?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     /// The workout waiting on delete confirmation.
@@ -17,7 +23,15 @@ struct DayDetailSheet: View {
 
     private var cal: Calendar { .current }
     private var dayWorkouts: [LoggedWorkout] {
-        workouts.filter { cal.isDate($0.date, inSameDayAs: day) && $0.hasContent }
+        // Rest days have no sets or notes, so `hasContent` alone hid them from their own day.
+        workouts.filter { cal.isDate($0.date, inSameDayAs: day) && ($0.dayType != .lift || $0.hasContent) }
+    }
+    private var hasRestEntry: Bool { dayWorkouts.contains { $0.dayType != .lift } }
+    private var isToday: Bool { cal.isDateInToday(day) }
+    private var canLog: Bool { day <= .now }
+    /// When a backdated entry is stamped: now for today, midday for a past day.
+    private var logDate: Date {
+        isToday ? .now : (cal.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day)
     }
     private var dayActivities: [Activity] {
         activities.filter { cal.isDate($0.date, inSameDayAs: day) }
@@ -34,6 +48,7 @@ struct DayDetailSheet: View {
                         if isEmpty { emptyState }
                         ForEach(dayWorkouts) { workout in workoutCard(workout) }
                         ForEach(dayActivities) { activity in activityCard(activity) }
+                        if canLog { logActions }
                     }
                     .padding(DS.Spacing.lg)
                 }
@@ -55,6 +70,11 @@ struct DayDetailSheet: View {
                     Button("Done") { dismiss() }.fontWeight(.semibold)
                 }
             }
+            .sheet(item: $entryKind) { kind in
+                if let health {
+                    ActivityEntrySheet(kind: kind, date: logDate).environment(health)
+                }
+            }
         }
     }
 
@@ -72,6 +92,53 @@ struct DayDetailSheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, DS.Spacing.xl)
+    }
+
+    /// Add something to this day after the fact: a missed workout, a walk, a rest day.
+    private var logActions: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+            Text(isToday ? "Add to today" : "Forgot to log something?").dsLabel()
+            if let onLogWorkout {
+                Button {
+                    let target = logDate
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { onLogWorkout(target) }
+                } label: { logRow("dumbbell.fill", "Log a workout") }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("day.log.workout")
+            }
+            if health != nil {
+                Menu {
+                    ForEach(ActivityKind.allCases) { kind in
+                        Button { entryKind = kind } label: { Label(kind.label, systemImage: kind.systemImage) }
+                    }
+                } label: { logRow("figure.walk", "Log an activity") }
+                .accessibilityIdentifier("day.log.activity")
+            }
+            if let onLogRest, !hasRestEntry {
+                Menu {
+                    Button { onLogRest(.activeRest, logDate) } label: { Label("Active rest", systemImage: "figure.walk") }
+                    Button { onLogRest(.fullRest, logDate) } label: { Label("Full rest", systemImage: "bed.double.fill") }
+                } label: { logRow("moon.zzz.fill", "Log a rest day") }
+                .accessibilityIdentifier("day.log.rest")
+            }
+        }
+    }
+
+    private func logRow(_ icon: String, _ title: String) -> some View {
+        HStack(spacing: DS.Spacing.md) {
+            Image(systemName: icon)
+                .font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(Color.accent)
+                .frame(width: 28)
+            Text(title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.textPrimary)
+            Spacer()
+            Image(systemName: "plus").font(.system(.footnote, weight: .bold)).foregroundStyle(Color.textTertiary)
+        }
+        .padding(DS.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(Color.surfaceElevated, in: RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous))
+        .contentShape(Rectangle())
     }
 
     private func delete(_ workout: LoggedWorkout) {

@@ -27,6 +27,14 @@ struct WorkoutPlayerView: View {
     @State private var demo: LoggedExercise?
 
     private var workout: LoggedWorkout? { store.workout }
+    /// True when this session is being entered for an earlier day.
+    private var isBackdated: Bool {
+        guard let workout else { return false }
+        return !Calendar.current.isDateInToday(workout.date)
+    }
+    private var backdatedLabel: String {
+        (workout?.date ?? .now).formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    }
     private var exercises: [LoggedExercise] { workout?.orderedExercises ?? [] }
 
     private var current: LoggedExercise? {
@@ -152,7 +160,8 @@ struct WorkoutPlayerView: View {
                         .foregroundStyle(Color.textPrimary)
                         .lineLimit(1)
                     TimelineView(.periodic(from: .now, by: 1)) { context in
-                        Text("\(clock(elapsed(at: context.date))) · \(doneSets) of \(totalSets) sets")
+                        // A past session shows its day instead of a clock that means nothing.
+                        Text("\(isBackdated ? backdatedLabel : clock(elapsed(at: context.date))) · \(doneSets) of \(totalSets) sets")
                             .font(DSFont.mono)
                             .foregroundStyle(Color.textSecondary)
                     }
@@ -495,7 +504,9 @@ struct WorkoutPlayerView: View {
     // MARK: Behaviour
 
     private func log(_ set: LoggedSet, in ex: LoggedExercise) {
-        switch store.toggleComplete(set, in: ex, restTimer: restTimer) {
+        let outcome = store.toggleComplete(set, in: ex, restTimer: restTimer)
+        if isBackdated { restTimer.skip() }   // entering a past session: no rest to time
+        switch outcome {
         case .supersetPartner(let partner):
             withAnimation(DS.spring) { focusID = partner.persistentModelID }
             return

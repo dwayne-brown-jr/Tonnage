@@ -62,6 +62,28 @@ final class TonnageUITests: XCTestCase {
         XCTAssertTrue(app.buttons["train.hero.start"].waitForExistence(timeout: 5))
     }
 
+    /// Tapping a day in the week strip offers to log a workout, an activity or a rest day
+    /// for it — the route for something you forgot to log at the time.
+    @MainActor
+    func testDaySheetLogsRestAndActivity() throws {
+        let app = launchedApp()
+        XCTAssertTrue(app.buttons["train.hero.start"].waitForExistence(timeout: 10))
+        app.buttons["train.day.today"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["day.log.workout"].waitForExistence(timeout: 5),
+                      "The day sheet should offer to log a workout")
+
+        app.buttons["day.log.rest"].tap()
+        app.buttons["Full rest"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Full rest"].waitForExistence(timeout: 5),
+                      "The logged rest day should appear on the day")
+        XCTAssertFalse(app.buttons["day.log.rest"].exists, "One rest day per day")
+
+        app.buttons["day.log.activity"].tap()
+        app.buttons["Walk"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Log activity"].waitForExistence(timeout: 5),
+                      "Picking an activity should open the entry sheet")
+    }
+
     @MainActor
     func testWorkoutPlayerOpensFromHero() throws {
         let app = launchedApp()

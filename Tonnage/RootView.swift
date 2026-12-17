@@ -29,6 +29,7 @@ struct RootView: View {
     @State private var showSplitPicker = false
     @State private var showCoachingUpdate = false
     @State private var showBuildPlan = false
+    @State private var lastHealthImport = Date.distantPast
     @State private var showPlanReveal = false   // first-run payoff after the plan is built
     /// True only during the genuine first-run sequence, so the split picker is offered to
     /// new users but never auto-shown to people who onboarded before this feature.
@@ -71,7 +72,12 @@ struct RootView: View {
 #if DEBUG
                 if health.isDemoRecovery { return }
 #endif
-                Task { await health.refresh() }
+                Task {
+                    await health.refresh()
+                    // Also pick up a walk or ride recorded while the app sat in the background,
+                    // not only on a cold launch.
+                    if health.hasRequested { await importHealthWorkouts() }
+                }
             }
         }
         .task {
@@ -128,7 +134,7 @@ struct RootView: View {
             if health.hasRequested {
                 await health.upgradeAuthorizationIfNeeded()   // prompt once for newly-added read types (temp, respiratory)
                 await health.refresh()
-                await health.importExternalWorkouts(into: modelContext)
+                await importHealthWorkouts()
             } else if OuraService.shared.isConnected {
                 await health.refresh()   // Oura-only users still get today's readiness
             }
@@ -206,6 +212,14 @@ struct RootView: View {
 
     /// Re-present a sheet shortly after another dismisses (a single live fullScreenCover
     /// at a time needs the gap, or the next one silently no-ops).
+    /// Pulls new cardio from Apple Health into Move. Launch and foreground both call this,
+    /// so it's spaced out: two imports racing each other could add the same workout twice.
+    private func importHealthWorkouts() async {
+        guard Date.now.timeIntervalSince(lastHealthImport) > 60 else { return }
+        lastHealthImport = .now
+        await health.importExternalWorkouts(into: modelContext)
+    }
+
     private func presentAfterDismiss(_ action: @escaping () -> Void) {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(350))

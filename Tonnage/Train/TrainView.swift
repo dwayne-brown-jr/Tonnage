@@ -53,6 +53,7 @@ struct TrainView: View {
     /// The full-screen workout player; `summary` opens it straight on the finish screen.
     @State private var player: PlayerRoute?
     @State private var detailDay: DayRef?
+    @State private var backdateBlocked = false
 
     private var program: Program? { programs.first }
     private var sessions: [SessionTemplate] { program?.orderedSessions ?? [] }
@@ -155,9 +156,27 @@ struct TrainView: View {
         }
         .sheet(item: $shareItem) { ShareSheet(items: [$0.activityItem]) }
         .sheet(item: $detailDay) { ref in
-            DayDetailSheet(day: ref.date, workouts: allWorkouts, activities: activities)
+            DayDetailSheet(day: ref.date, workouts: allWorkouts, activities: activities,
+                           onLogWorkout: { logWorkout(on: $0) },
+                           onLogRest: { type, day in
+                               store.logRestDay(block: selectedBlock, week: week, dayType: type, date: day)
+                               reload()   // logging points the store at the rest entry; put Today back
+                           })
+                .environment(health)
         }
-        .fullScreenCover(item: $player) { route in
+        .alert("Finish your current workout first", isPresented: $backdateBlocked) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("You already have sets logged in this session. Finish it, or change its day with Workout date below the exercise list.")
+        }
+        .fullScreenCover(item: $player, onDismiss: {
+            // Opened for a past day but nothing was logged: don't leave the session stuck there.
+            if let w = store.workout, w.dayType == .lift, w.completedSetCount == 0,
+               !Calendar.current.isDateInToday(w.date) {
+                w.date = .now
+                store.save()
+            }
+        }) { route in
             WorkoutPlayerView(store: store,
                               weekLabel: heroWeekLabel,
                               startAtSummary: route == .summary)
@@ -623,6 +642,18 @@ struct TrainView: View {
         deloadOverrideKey = on ? "\(selectedBlock):\(week)" : ""
         // onChange(of: deloadOverrideKey) reloads + re-prefills untouched sets.
         if on { Haptics.success() } else { Haptics.impact(.rigid) }
+    }
+
+    /// "Log a workout" from a past day: the next session in the plan, dated to that day.
+    private func logWorkout(on day: Date) {
+        if dayType != .lift { dayType = .lift }   // onChange reloads the lift session
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            guard let w = store.workout, w.dayType == .lift else { return }
+            let sameDay = Calendar.current.isDate(w.date, inSameDayAs: day)
+            if w.completedSetCount > 0 && !sameDay { backdateBlocked = true; return }
+            if !sameDay { w.date = day; store.save() }
+            player = .play
+        }
     }
 
     private func reload() {
